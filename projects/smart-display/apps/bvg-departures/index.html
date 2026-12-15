@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>BVG Departures</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            background: #0d0f21;
+            color: #f6f7ff;
+            --accent: #f0d722;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            height: 100%;
+        }
+
+        body {
+            margin: 0;
+            font-family: Inter, Arial, sans-serif;
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        .wrap {
+            max-width: 820px;
+            margin: 0 auto;
+            display: grid;
+            gap: 20px;
+        }
+
+        .card {
+            padding: 22px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+        }
+
+        h2 {
+            margin: 0 0 14px;
+            font-size: 20px;
+        }
+
+        label {
+            display: block;
+            margin: 14px 0 6px;
+            font-weight: 700;
+            font-size: 14px;
+            color: #d7dbf5;
+        }
+
+        input[type="search"] {
+            width: 100%;
+            padding: 12px 14px;
+            font: inherit;
+            color: #f6f7ff;
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+        }
+
+        input[type="search"]:focus {
+            outline: none;
+            border-color: #a58cff;
+        }
+
+        .hint {
+            margin: 6px 0 0;
+            font-size: 13px;
+            color: #9aa0c6;
+            line-height: 1.5;
+        }
+
+        .hint a {
+            color: #c3c9ff;
+        }
+
+        .results {
+            list-style: none;
+            margin: 8px 0 0;
+            padding: 0;
+            display: grid;
+            gap: 6px;
+        }
+
+        .results button {
+            width: 100%;
+            text-align: left;
+            padding: 10px 14px;
+            font: inherit;
+            color: #eef2ff;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .results button:hover,
+        .results button:focus-visible {
+            background: rgba(140, 120, 255, 0.3);
+        }
+
+        .results .modes {
+            margin-left: 8px;
+            color: #9aa0c6;
+            font-size: 13px;
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .filters label {
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 999px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .msg {
+            font-size: 14px;
+            color: #9aa0c6;
+        }
+
+        .msg.error {
+            color: #ff8f8f;
+        }
+
+        /* ── Departure board ───────────────────────────────────────────── */
+        .board-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .station {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--accent);
+        }
+
+        .clock {
+            font-size: 20px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-variant-numeric: tabular-nums;
+        }
+
+        th {
+            text-align: left;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #9aa0c6;
+            padding: 0 8px 8px;
+        }
+
+        td {
+            padding: 9px 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.07);
+            font-size: 17px;
+            vertical-align: middle;
+        }
+
+        .col-line {
+            width: 1%;
+        }
+
+        .col-plat,
+        .col-time {
+            width: 1%;
+            white-space: nowrap;
+        }
+
+        .col-time {
+            text-align: right;
+        }
+
+        .badge {
+            display: inline-block;
+            min-width: 3.2em;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-weight: 800;
+            text-align: center;
+            color: #fff;
+            background: #555;
+        }
+
+        .badge.suburban {
+            border-radius: 999px;
+        }
+
+        .direction {
+            font-weight: 600;
+        }
+
+        .platform {
+            color: #c3c9ff;
+            font-size: 15px;
+        }
+
+        .mins {
+            font-weight: 800;
+        }
+
+        .delay {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #ff8f8f;
+        }
+
+        .delay.ontime {
+            color: #7ee2a8;
+        }
+
+        tr.cancelled .direction,
+        tr.cancelled .mins {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+
+        tr.cancelled .delay {
+            color: #ff8f8f;
+        }
+
+        .status {
+            margin-top: 12px;
+            font-size: 13px;
+            color: #9aa0c6;
+        }
+
+        .status.error {
+            color: #ff8f8f;
+        }
+
+        .link-btn {
+            padding: 0;
+            font: inherit;
+            font-size: 14px;
+            color: #c3c9ff;
+            background: none;
+            border: none;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        /* ── Display mode: board only, big ─────────────────────────────── */
+        body.display-mode {
+            padding: 3vh 3vw;
+            overflow: hidden;
+            background: #000;
+        }
+
+        body.display-mode .wrap {
+            max-width: none;
+            height: 100%;
+        }
+
+        body.display-mode #setup,
+        body.display-mode .card-tools {
+            display: none !important;
+        }
+
+        body.display-mode #boardCard {
+            padding: 0;
+            background: none;
+            border: none;
+            box-shadow: none;
+        }
+
+        body.display-mode .station {
+            font-size: 4.2vh;
+        }
+
+        body.display-mode .clock {
+            font-size: 4.2vh;
+        }
+
+        body.display-mode th {
+            font-size: 1.8vh;
+        }
+
+        body.display-mode td {
+            font-size: 3.6vh;
+            padding: 1.1vh 0.8vw;
+        }
+
+        body.display-mode .platform {
+            font-size: 2.8vh;
+        }
+
+        body.display-mode .delay {
+            font-size: 2.2vh;
+        }
+
+        body.display-mode .status {
+            font-size: 1.8vh;
+        }
+
+        @media (max-width: 560px) {
+            .col-plat {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <section class="card" id="boardCard" hidden>
+            <div class="board-head">
+                <div class="station" id="stationName"></div>
+                <div class="clock" id="clock"></div>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th class="col-line">Line</th>
+                        <th>Direction</th>
+                        <th class="col-plat">Platform</th>
+                        <th class="col-time">Departs</th>
+                    </tr>
+                </thead>
+                <tbody id="rows"></tbody>
+            </table>
+            <div class="status" id="status"></div>
+            <div class="card-tools" style="margin-top:10px">
+                <button class="link-btn" id="changeBtn" type="button">Change station</button>
+            </div>
+        </section>
+
+        <section class="card" id="setup">
+            <h2>Choose a station</h2>
+            <label for="search">Station or stop</label>
+            <input id="search" type="search" autocomplete="off" spellcheck="false"
+                placeholder="e.g. Alexanderplatz, Kottbusser Tor, Zoo">
+            <ul class="results" id="results"></ul>
+            <p class="msg" id="searchMsg"></p>
+
+            <label>Show</label>
+            <div class="filters" id="filters"></div>
+            <p class="hint">Live data from BVG via the free, open-source
+                <a href="https://v6.bvg.transport.rest/" target="_blank" rel="noopener">BVG REST API</a>
+                (no key needed). Only your station search text is sent. Departures refresh every 30 seconds.</p>
+        </section>
+    </div>
+
+    <script>
+        const API = 'https://v6.bvg.transport.rest';
+        const STORE = 'smartDisplay.bvgDepartures';
+        const REFRESH_MS = 30 * 1000;
+        const WINDOW_MIN = 60;
+        const MAX_ROWS = 14;
+
+        const PRODUCTS = [
+            { key: 'subway', label: 'U-Bahn' },
+            { key: 'suburban', label: 'S-Bahn' },
+            { key: 'tram', label: 'Tram' },
+            { key: 'bus', label: 'Bus' },
+            { key: 'regional', label: 'Regional' },
+            { key: 'express', label: 'Fernverkehr' },
+            { key: 'ferry', label: 'Ferry' },
+        ];
+
+        // Official BVG line colours (U-Bahn); other modes use their mode colour.
+        const LINE_COLORS = {
+            U1: '#7DAD4C', U2: '#DA421E', U3: '#16683D', U4: '#F0D722', U5: '#7E5330',
+            U6: '#8C6DAB', U7: '#528DBA', U8: '#224F86', U9: '#F3791D',
+        };
+        const DARK_TEXT = new Set(['U4']);
+        const MODE_COLORS = {
+            suburban: '#008D4F', subway: '#115D91', tram: '#BE1414', bus: '#95276E',
+            regional: '#E3000F', express: '#E3000F', ferry: '#0080BA',
+        };
+
+        const $ = id => document.getElementById(id);
+
+        function load() {
+            try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; }
+        }
+        function save(s) {
+            localStorage.setItem(STORE, JSON.stringify(s));
+        }
+
+        let settings = load();
+        if (!settings.products) settings.products = Object.fromEntries(PRODUCTS.map(p => [p.key, true]));
+
+        const validStopId = id => typeof id === 'string' && /^\d{6,12}$/.test(id);
+
+        // ── Mode filters ──────────────────────────────────────────────────
+        for (const p of PRODUCTS) {
+            const label = document.createElement('label');
+            const box = document.createElement('input');
+            box.type = 'checkbox';
+            box.checked = settings.products[p.key] !== false;
+            box.addEventListener('change', () => {
+                settings.products[p.key] = box.checked;
+                save(settings);
+                renderBoard();
+            });
+            label.append(box, document.createTextNode(p.label));
+            $('filters').appendChild(label);
+        }
+
+        // ── Station search ────────────────────────────────────────────────
+        let searchTimer;
+        let searchSeq = 0;
+        $('search').addEventListener('input', () => {
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(runSearch, 300);
+        });
+
+        async function runSearch() {
+            const q = $('search').value.trim();
+            const list = $('results');
+            const msg = $('searchMsg');
+            list.replaceChildren();
+            msg.classList.remove('error');
+            if (q.length < 2) {
+                msg.textContent = q ? 'Type at least 2 letters.' : '';
+                return;
+            }
+            if (q.length > 80) {
+                msg.textContent = 'That search is too long.';
+                return;
+            }
+            const seq = ++searchSeq;
+            msg.textContent = 'Searching…';
+            try {
+                const url = new URL(API + '/locations');
+                url.search = new URLSearchParams({
+                    query: q, results: '8', stops: 'true', addresses: 'false', poi: 'false', fuzzy: 'true',
+                });
+                const res = await fetch(url);
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const items = (await res.json()).filter(x => validStopId(x.id) && x.name);
+                if (seq !== searchSeq) return; // a newer search has started
+                msg.textContent = items.length ? '' : 'No stations found.';
+                for (const s of items) {
+                    const li = document.createElement('li');
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.textContent = s.name;
+                    const modes = document.createElement('span');
+                    modes.className = 'modes';
+                    modes.textContent = PRODUCTS.filter(p => s.products?.[p.key]).map(p => p.label).join(' · ');
+                    btn.appendChild(modes);
+                    btn.addEventListener('click', () => chooseStation(s.id, s.name));
+                    li.appendChild(btn);
+                    list.appendChild(li);
+                }
+            } catch {
+                if (seq !== searchSeq) return;
+                msg.textContent = 'Could not search right now. Check your connection and try again.';
+                msg.classList.add('error');
+            }
+        }
+
+        function chooseStation(id, name) {
+            if (!validStopId(id)) return;
+            settings.stop = { id, name };
+            save(settings);
+            $('search').value = '';
+            $('results').replaceChildren();
+            showBoard();
+        }
+
+        $('changeBtn').addEventListener('click', () => {
+            $('setup').scrollIntoView({ behavior: 'smooth' });
+            $('search').focus();
+        });
+
+        // ── Departures ────────────────────────────────────────────────────
+        let departures = [];
+        let lastOkAt = 0;
+        let refreshTimer = null;
+
+        async function fetchDepartures() {
+            const stop = settings.stop;
+            if (!stop || !validStopId(stop.id)) return;
+            try {
+                const url = new URL(API + '/stops/' + encodeURIComponent(stop.id) + '/departures');
+                url.search = new URLSearchParams({
+                    duration: String(WINDOW_MIN), results: '60', remarks: 'false', linesOfStops: 'false',
+                });
+                const res = await fetch(url, { cache: 'no-store' });
+                if (!res.ok) throw new Error(res.status === 429 ? 'Too many requests' : 'HTTP ' + res.status);
+                const body = await res.json();
+                const list = Array.isArray(body) ? body : body.departures || [];
+                const seen = new Set();
+                departures = list.filter(d => {
+                    const key = d.tripId + '|' + (d.plannedWhen || d.when);
+                    if (seen.has(key)) return false;
+                    seen.add(key);
+                    return true;
+                });
+                lastOkAt = Date.now();
+                setStatus('');
+            } catch (err) {
+                setStatus('Live data unavailable (' + err.message + '). ' +
+                    (lastOkAt ? 'Showing departures from ' + new Date(lastOkAt).toLocaleTimeString() + '.' : 'Retrying…'),
+                    true);
+            }
+            renderBoard();
+        }
+
+        function setStatus(text, isError) {
+            $('status').dataset.error = isError ? '1' : '';
+            $('status').dataset.text = text;
+            $('status').classList.toggle('error', !!isError);
+        }
+
+        function badgeFor(line) {
+            const span = document.createElement('span');
+            const name = line?.name || '?';
+            const product = line?.product || '';
+            span.className = 'badge ' + product;
+            span.textContent = name;
+            span.style.background = LINE_COLORS[name] || MODE_COLORS[product] || '#555';
+            if (DARK_TEXT.has(name)) span.style.color = '#111';
+            return span;
+        }
+
+        function cell(cls, ...children) {
+            const td = document.createElement('td');
+            td.className = cls;
+            td.append(...children);
+            return td;
+        }
+
+        function renderBoard() {
+            const now = Date.now();
+            const rows = departures
+                .filter(d => settings.products[d.line?.product] !== false)
+                .map(d => ({ d, t: Date.parse(d.when || d.plannedWhen) }))
+                .filter(x => !Number.isNaN(x.t) && x.t >= now - 30 * 1000)
+                .sort((a, b) => a.t - b.t)
+                .slice(0, MAX_ROWS);
+
+            const tbody = $('rows');
+            tbody.replaceChildren();
+            if (!rows.length) {
+                const tr = document.createElement('tr');
+                const td = cell('msg', lastOkAt ? 'No departures in the next ' + WINDOW_MIN + ' minutes.' : 'Loading…');
+                td.colSpan = 4;
+                tr.appendChild(td);
+                tbody.appendChild(tr);
+            }
+
+            for (const { d, t } of rows) {
+                const tr = document.createElement('tr');
+                if (d.cancelled) tr.classList.add('cancelled');
+
+                const dir = document.createElement('span');
+                dir.className = 'direction';
+                dir.textContent = d.direction || d.destination?.name || '';
+
+                const plat = document.createElement('span');
+                plat.className = 'platform';
+                plat.textContent = d.platform || d.plannedPlatform || '';
+
+                const mins = Math.max(0, Math.round((t - now) / 60000));
+                const minsEl = document.createElement('span');
+                minsEl.className = 'mins';
+                minsEl.textContent = mins === 0 ? 'now' : mins + ' min';
+
+                const delay = document.createElement('span');
+                delay.className = 'delay';
+                if (d.cancelled) {
+                    delay.textContent = 'cancelled';
+                } else if (typeof d.delay === 'number') {
+                    const dm = Math.round(d.delay / 60);
+                    delay.textContent = dm > 0 ? '+' + dm + ' min' : 'on time';
+                    if (dm <= 0) delay.classList.add('ontime');
+                } else {
+                    delay.textContent = new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                    delay.classList.add('ontime');
+                    delay.style.color = '#9aa0c6';
+                }
+
+                tr.append(
+                    cell('col-line', badgeFor(d.line)),
+                    cell('', dir),
+                    cell('col-plat', plat),
+                    cell('col-time', minsEl, delay),
+                );
+                tbody.appendChild(tr);
+            }
+
+            const st = $('status');
+            st.textContent = st.dataset.text || (lastOkAt
+                ? 'Live · updated ' + new Date(lastOkAt).toLocaleTimeString() + ' · refreshes every 30 s'
+                : '');
+            fitToScreen();
+        }
+
+        // On the display, show only whole rows: drop the ones that would be cut off.
+        function fitToScreen() {
+            if (!document.body.classList.contains('display-mode')) return;
+            const tbody = $('rows');
+            const limit = window.innerHeight - parseFloat(getComputedStyle(document.body).paddingBottom);
+            while (tbody.rows.length > 1 && $('status').getBoundingClientRect().bottom > limit) {
+                tbody.deleteRow(-1);
+            }
+        }
+        window.addEventListener('resize', renderBoard);
+
+        function tickClock() {
+            $('clock').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function showBoard() {
+            const stop = settings.stop;
+            if (!stop || !validStopId(stop.id)) {
+                $('boardCard').hidden = true;
+                return;
+            }
+            $('boardCard').hidden = false;
+            $('stationName').textContent = stop.name;
+            departures = [];
+            lastOkAt = 0;
+            setStatus('');
+            renderBoard();
+            clearInterval(refreshTimer);
+            fetchDepartures();
+            refreshTimer = setInterval(fetchDepartures, REFRESH_MS);
+        }
+
+        // Minutes count down between fetches; the clock keeps ticking.
+        setInterval(() => { tickClock(); if (settings.stop) renderBoard(); }, 10 * 1000);
+        tickClock();
+
+        // Catch up straight away when the screen wakes or the tab comes back.
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && settings.stop) fetchDepartures();
+        });
+
+        // ── Smart Display shell integration ───────────────────────────────
+        window.addEventListener('message', e => {
+            if (e.origin !== location.origin) return;
+            if (e.data?.type === 'smart-display:mode') {
+                document.body.classList.toggle('display-mode', !!e.data.display);
+                if (settings.stop) renderBoard();
+            }
+        });
+        for (const ev of ['pointerdown', 'pointermove']) {
+            document.addEventListener(ev, () => {
+                if (window.parent !== window && document.body.classList.contains('display-mode')) {
+                    window.parent.postMessage({ type: 'smart-display:activity' }, location.origin);
+                }
+            });
+        }
+
+        showBoard();
+    </script>
+</body>
+
+</html>
