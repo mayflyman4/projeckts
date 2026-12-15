@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>YouTube Subscribers</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            background: #0d0f21;
+            color: #f6f7ff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            height: 100%;
+        }
+
+        body {
+            margin: 0;
+            font-family: Inter, Arial, sans-serif;
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        .wrap {
+            max-width: 640px;
+            margin: 0 auto;
+            display: grid;
+            gap: 20px;
+        }
+
+        .card {
+            padding: 22px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+        }
+
+        h2 {
+            margin: 0 0 14px;
+            font-size: 20px;
+        }
+
+        label {
+            display: block;
+            margin: 14px 0 6px;
+            font-weight: 700;
+            font-size: 14px;
+            color: #d7dbf5;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 14px;
+            font: inherit;
+            color: #f6f7ff;
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #a58cff;
+        }
+
+        input[aria-invalid="true"] {
+            border-color: #ff6b6b;
+        }
+
+        .hint {
+            margin: 6px 0 0;
+            font-size: 13px;
+            color: #9aa0c6;
+            line-height: 1.5;
+        }
+
+        .hint a {
+            color: #c3c9ff;
+        }
+
+        .field-error {
+            margin: 6px 0 0;
+            font-size: 13px;
+            color: #ff8f8f;
+            min-height: 1em;
+        }
+
+        .row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .row input {
+            width: 90px;
+        }
+
+        .btn {
+            margin-top: 18px;
+            padding: 12px 22px;
+            font: inherit;
+            font-weight: 700;
+            color: white;
+            background: #764ba2;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+        }
+
+        /* Live count */
+        .channel {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .channel img {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .channel-name {
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .count {
+            margin: 18px 0 6px;
+            font-size: clamp(44px, 10vw, 84px);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .status {
+            font-size: 13px;
+            color: #9aa0c6;
+        }
+
+        .status.error {
+            color: #ff8f8f;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        /* ── Display mode: only the number ─────────────────────────────── */
+        #display {
+            display: none;
+        }
+
+        body.display-mode {
+            padding: 0;
+            overflow: hidden;
+            background: #000;
+        }
+
+        body.display-mode .wrap {
+            display: none;
+        }
+
+        body.display-mode #display {
+            height: 100%;
+            display: grid;
+            place-items: center;
+        }
+
+        #displayCount {
+            font-size: min(22vw, 60vh);
+            font-weight: 800;
+            letter-spacing: -0.04em;
+            font-variant-numeric: tabular-nums;
+            color: #fff;
+            line-height: 1;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <section class="card" id="liveCard" hidden>
+            <div class="channel">
+                <img id="avatar" alt="">
+                <div>
+                    <div class="channel-name" id="channelName">—</div>
+                    <div class="status" id="channelUrl"></div>
+                </div>
+            </div>
+            <div class="count" id="count">—</div>
+            <div class="status" id="status"></div>
+        </section>
+
+        <form class="card" id="settings" novalidate>
+            <h2>Settings</h2>
+
+            <label for="urlInput">YouTube channel URL</label>
+            <input id="urlInput" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false"
+                placeholder="https://www.youtube.com/@yourchannel">
+            <p class="hint">Use the channel's <code>@handle</code> or <code>/channel/UC…</code> address.</p>
+            <p class="field-error" id="urlError"></p>
+
+            <label for="keyInput">YouTube Data API key</label>
+            <input id="keyInput" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…">
+            <p class="hint">Stored only in this browser — never sent anywhere except YouTube.
+                <a href="https://developers.google.com/youtube/v3/getting-started" target="_blank" rel="noopener">How to
+                    get a key</a> (Google's guide). In short: in
+                <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Google Cloud
+                    Console</a>, enable <em>YouTube Data API v3</em>, create an API key, and restrict it to this site's
+                address.</p>
+            <p class="field-error" id="keyError"></p>
+
+            <label for="intervalInput">Refresh every</label>
+            <div class="row">
+                <input id="intervalInput" type="number" min="1" max="59" step="1" inputmode="numeric">
+                <span>minutes (1–59)</span>
+            </div>
+            <p class="field-error" id="intervalError"></p>
+
+            <button class="btn" type="submit">Save &amp; start</button>
+            <p class="hint">YouTube rounds public subscriber counts (e.g. 1,234,567 shows as 1,230,000), so the number
+                only changes in those steps.</p>
+        </form>
+    </div>
+
+    <div id="display" aria-live="polite">
+        <div id="displayCount">—</div>
+    </div>
+
+    <script src="validate.js"></script>
+    <script>
+        const STORE = 'smartDisplay.youtubeSubscribers';
+        const DEFAULT_MINUTES = 5;
+        const params = new URLSearchParams(location.search);
+        const DEMO = params.get('demo') === '1'; // fake data, no API key needed
+
+        const $ = id => document.getElementById(id);
+        const form = $('settings');
+        const urlInput = $('urlInput');
+        const keyInput = $('keyInput');
+        const intervalInput = $('intervalInput');
+
+        let timer = null;
+        let tick = null;
+        let nextAt = 0;
+        let lastGood = null; // keep showing the last good number if a fetch fails
+
+        function load() {
+            try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; }
+        }
+        function save(s) {
+            localStorage.setItem(STORE, JSON.stringify(s));
+        }
+
+        function parseMinutes(value) {
+            const s = String(value).trim();
+            if (!/^\d+$/.test(s)) return null;
+            const n = Number(s);
+            return n >= 1 && n <= 59 ? n : null;
+        }
+
+        function setError(input, el, msg) {
+            el.textContent = msg || '';
+            input.setAttribute('aria-invalid', msg ? 'true' : 'false');
+        }
+
+        const nf = new Intl.NumberFormat();
+
+        function render(data) {
+            $('liveCard').hidden = false;
+            $('channelName').textContent = data.title;
+            $('channelUrl').textContent = data.url;
+            if (data.avatar) $('avatar').src = data.avatar;
+            const text = data.hidden ? 'Hidden' : nf.format(data.subscribers);
+            $('count').textContent = text;
+            $('displayCount').textContent = text;
+        }
+
+        function setStatus(msg, isError) {
+            const el = $('status');
+            el.textContent = msg;
+            el.classList.toggle('error', !!isError);
+        }
+
+        async function fetchChannel(parsed, key) {
+            if (DEMO) {
+                const base = 1234000 + Math.floor(Math.random() * 9) * 1000;
+                return { title: 'Demo Channel', url: parsed.canonical, avatar: '', subscribers: base, hidden: false };
+            }
+            const api = new URL('https://www.googleapis.com/youtube/v3/channels');
+            api.searchParams.set('part', 'snippet,statistics');
+            api.searchParams.set(parsed.kind === 'handle' ? 'forHandle' : 'id',
+                parsed.kind === 'handle' ? '@' + parsed.value : parsed.value);
+            api.searchParams.set('key', key);
+
+            const res = await fetch(api, { cache: 'no-store' });
+            const body = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                const reason = body?.error?.errors?.[0]?.reason || '';
+                if (reason === 'keyInvalid' || res.status === 400 && /API key/i.test(body?.error?.message || '')) {
+                    throw new Error('The API key is not valid.');
+                }
+                if (reason === 'quotaExceeded' || reason === 'dailyLimitExceeded') {
+                    throw new Error('Daily YouTube API quota used up. It resets at midnight Pacific time.');
+                }
+                if (res.status === 403) {
+                    throw new Error('The API key was refused (' + (reason || 'forbidden') +
+                        '). Check that YouTube Data API v3 is enabled and the key allows this site.');
+                }
+                throw new Error('YouTube API error ' + res.status + (reason ? ' (' + reason + ')' : '') + '.');
+            }
+            const ch = body.items?.[0];
+            if (!ch) throw new Error('No channel found at that URL.');
+            return {
+                title: ch.snippet.title,
+                url: parsed.canonical,
+                avatar: ch.snippet.thumbnails?.default?.url || '',
+                subscribers: Number(ch.statistics.subscriberCount),
+                hidden: !!ch.statistics.hiddenSubscriberCount,
+            };
+        }
+
+        function stop() {
+            clearInterval(timer);
+            clearInterval(tick);
+            timer = tick = null;
+        }
+
+        function start(settings) {
+            stop();
+            const parsed = parseChannelUrl(settings.url);
+            if (!parsed.ok || (!settings.key && !DEMO)) return;
+            const ms = settings.minutes * 60 * 1000;
+
+            async function refresh() {
+                nextAt = Date.now() + ms;
+                setStatus('Updating…');
+                try {
+                    lastGood = await fetchChannel(parsed, settings.key);
+                    render(lastGood);
+                    setStatus('Updated ' + new Date().toLocaleTimeString() + ' · ' + countdown());
+                } catch (err) {
+                    if (lastGood) render(lastGood);
+                    $('liveCard').hidden = false;
+                    setStatus(err.message + ' Retrying in ' + settings.minutes + ' min.', true);
+                }
+            }
+
+            function countdown() {
+                const s = Math.max(0, Math.round((nextAt - Date.now()) / 1000));
+                return 'next in ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+            }
+
+            refresh();
+            timer = setInterval(refresh, ms);
+            tick = setInterval(() => {
+                const el = $('status');
+                if (!el.classList.contains('error') && el.textContent.includes('next in')) {
+                    el.textContent = el.textContent.replace(/next in \d+:\d{2}/, countdown());
+                }
+            }, 1000);
+        }
+
+        form.addEventListener('submit', e => {
+            e.preventDefault();
+            const parsed = parseChannelUrl(urlInput.value);
+            const key = keyInput.value.trim();
+            const minutes = parseMinutes(intervalInput.value);
+
+            setError(urlInput, $('urlError'), parsed.ok ? '' : parsed.reason);
+            let keyMsg = '';
+            if (!DEMO) {
+                if (!key) keyMsg = 'Enter your API key.';
+                else if (!/^[A-Za-z0-9_-]{30,60}$/.test(key)) keyMsg = 'That does not look like a Google API key.';
+            }
+            setError(keyInput, $('keyError'), keyMsg);
+            setError(intervalInput, $('intervalError'), minutes ? '' : 'Enter a whole number from 1 to 59.');
+            if (!parsed.ok || keyMsg || !minutes) return;
+
+            urlInput.value = parsed.canonical;
+            const settings = { url: parsed.canonical, key, minutes };
+            save(settings);
+            lastGood = null;
+            start(settings);
+        });
+
+        // Clear an error as soon as the field is edited.
+        urlInput.addEventListener('input', () => setError(urlInput, $('urlError'), ''));
+        keyInput.addEventListener('input', () => setError(keyInput, $('keyError'), ''));
+        intervalInput.addEventListener('input', () => setError(intervalInput, $('intervalError'), ''));
+
+        // Display mode is switched by the Smart Display shell.
+        window.addEventListener('message', e => {
+            if (e.origin !== location.origin) return;
+            if (e.data?.type === 'smart-display:mode') {
+                document.body.classList.toggle('display-mode', !!e.data.display);
+            }
+        });
+        // Let the shell show its exit button when the screen is touched.
+        for (const ev of ['pointerdown', 'pointermove']) {
+            document.addEventListener(ev, () => {
+                if (window.parent !== window && document.body.classList.contains('display-mode')) {
+                    window.parent.postMessage({ type: 'smart-display:activity' }, location.origin);
+                }
+            });
+        }
+
+        // Restore saved settings and start straight away.
+        const saved = load();
+        urlInput.value = saved.url || '';
+        keyInput.value = saved.key || '';
+        intervalInput.value = parseMinutes(saved.minutes) || DEFAULT_MINUTES;
+        start({ url: saved.url, key: saved.key, minutes: parseMinutes(saved.minutes) || DEFAULT_MINUTES });
+    </script>
+</body>
+
+</html>

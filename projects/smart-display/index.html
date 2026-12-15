@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Smart Display</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            background: #1a1b2d;
+            color: #f6f7ff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        html,
+        body {
+            height: 100%;
+        }
+
+        body {
+            margin: 0;
+            font-family: Inter, Arial, sans-serif;
+            padding: 24px;
+            background: linear-gradient(135deg, #2c3e8f 0%, #6d2fa5 60%, #181a2c 100%);
+        }
+
+        .layout {
+            height: 100%;
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 20px;
+        }
+
+        .page-shell {
+            border-radius: 28px;
+            background: rgba(13, 15, 33, 0.92);
+            box-shadow: 0 28px 80px rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        /* ── Left: app list ─────────────────────────────────────────── */
+        .sidebar {
+            padding: 24px 18px;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        .sidebar h1 {
+            margin: 0 0 6px;
+            font-size: 28px;
+            letter-spacing: -0.03em;
+            color: #f8fbff;
+        }
+
+        .intro {
+            margin: 0 0 20px;
+            color: #d7dbf5;
+            font-size: 0.92rem;
+            line-height: 1.5;
+        }
+
+        .nav-container {
+            display: grid;
+            gap: 12px;
+            overflow-y: auto;
+            align-content: start;
+            flex: 1;
+        }
+
+        .card-link {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 14px 16px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #eef2ff;
+            font: inherit;
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+        }
+
+        .card-link:hover,
+        .card-link:focus-visible {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .card-link[aria-current="true"] {
+            background: rgba(140, 120, 255, 0.35);
+            border-color: rgba(190, 175, 255, 0.6);
+        }
+
+        .card-link span {
+            display: block;
+            margin-top: 6px;
+            color: #c3c9ff;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .footer {
+            margin-top: 16px;
+            font-size: 0.85rem;
+            color: #9aa0c6;
+        }
+
+        .footer a {
+            color: #c3c9ff;
+        }
+
+        /* ── Right: app viewer ──────────────────────────────────────── */
+        .viewer {
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .viewer-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px 18px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .viewer-title {
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .btn {
+            padding: 10px 18px;
+            font: inherit;
+            font-weight: 700;
+            color: white;
+            background: #764ba2;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: default;
+            transform: none;
+            box-shadow: none;
+        }
+
+        #stage {
+            position: relative;
+            flex: 1;
+            min-height: 0;
+            background: #0d0f21;
+        }
+
+        #appFrame {
+            width: 100%;
+            height: 100%;
+            border: 0;
+            display: block;
+        }
+
+        .empty {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            color: #9aa0c6;
+            text-align: center;
+            padding: 24px;
+        }
+
+        /* Exit control, only visible in display mode */
+        #exitBtn {
+            position: absolute;
+            top: max(12px, env(safe-area-inset-top));
+            right: max(12px, env(safe-area-inset-right));
+            z-index: 2;
+            display: none;
+            padding: 8px 14px;
+            font: inherit;
+            font-size: 14px;
+            color: #fff;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 999px;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        body.display-mode #exitBtn {
+            display: block;
+        }
+
+        body.display-mode #exitBtn.shown {
+            opacity: 1;
+        }
+
+        /* Fallback "fullscreen" when the Fullscreen API is unavailable
+           (e.g. iPhone Safari, or home-screen web apps). */
+        body.display-mode.css-fullscreen {
+            padding: 0;
+        }
+
+        body.display-mode.css-fullscreen #stage {
+            position: fixed;
+            inset: 0;
+            z-index: 10;
+        }
+
+        #stage:fullscreen,
+        #stage:-webkit-full-screen {
+            width: 100%;
+            height: 100%;
+        }
+
+        @media (max-width: 760px) {
+            body {
+                padding: 12px;
+            }
+
+            .layout {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto 1fr;
+                gap: 12px;
+            }
+
+            .sidebar {
+                padding: 16px;
+            }
+
+            .nav-container {
+                grid-auto-flow: column;
+                grid-auto-columns: minmax(200px, 1fr);
+                overflow-x: auto;
+            }
+
+            .intro,
+            .footer {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="layout">
+        <aside class="page-shell sidebar">
+            <h1>Smart Display</h1>
+            <p class="intro">Pick an app, then hit <strong>Fullscreen</strong> to turn this screen into an always-on
+                display.</p>
+            <nav class="nav-container" id="navContainer" aria-label="Apps"></nav>
+            <div class="footer"><a href="../../">← All projects</a></div>
+        </aside>
+
+        <main class="page-shell viewer">
+            <div class="viewer-bar">
+                <div class="viewer-title" id="viewerTitle">No app selected</div>
+                <button class="btn" id="fullscreenBtn" type="button" disabled>⛶ Fullscreen</button>
+            </div>
+            <div id="stage">
+                <div class="empty" id="emptyState">Choose an app from the list.</div>
+                <iframe id="appFrame" title="App" allow="fullscreen; screen-wake-lock" hidden></iframe>
+                <button id="exitBtn" type="button">Exit fullscreen</button>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // ── App registry: add a new app with one line here. ──────────────
+        const APPS = [
+            {
+                id: 'youtube-subscribers',
+                name: 'YouTube Subscribers',
+                description: 'Live subscriber count for any channel.',
+                path: 'apps/youtube-subscribers/',
+            },
+        ];
+
+        const nav = document.getElementById('navContainer');
+        const frame = document.getElementById('appFrame');
+        const stage = document.getElementById('stage');
+        const title = document.getElementById('viewerTitle');
+        const emptyState = document.getElementById('emptyState');
+        const fullscreenBtn = document.getElementById('fullscreenBtn');
+        const exitBtn = document.getElementById('exitBtn');
+
+        let currentApp = null;
+        let wakeLock = null;
+
+        for (const app of APPS) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'card-link';
+            btn.dataset.id = app.id;
+            btn.textContent = app.name;
+            const span = document.createElement('span');
+            span.textContent = app.description;
+            btn.appendChild(span);
+            btn.addEventListener('click', () => { location.hash = app.id; });
+            nav.appendChild(btn);
+        }
+
+        function openApp(id) {
+            const app = APPS.find(a => a.id === id);
+            currentApp = app || null;
+            for (const b of nav.children) {
+                b.setAttribute('aria-current', String(b.dataset.id === id));
+            }
+            if (!app) {
+                frame.hidden = true;
+                frame.removeAttribute('src');
+                emptyState.hidden = false;
+                title.textContent = 'No app selected';
+                fullscreenBtn.disabled = true;
+                return;
+            }
+            title.textContent = app.name;
+            emptyState.hidden = true;
+            frame.hidden = false;
+            frame.src = app.path;
+            fullscreenBtn.disabled = false;
+        }
+
+        window.addEventListener('hashchange', () => openApp(location.hash.slice(1)));
+        openApp(location.hash.slice(1) || APPS[0].id);
+
+        // ── Display mode (fullscreen) ─────────────────────────────────────
+        function tellApp(displayMode) {
+            frame.contentWindow?.postMessage({ type: 'smart-display:mode', display: displayMode }, location.origin);
+        }
+
+        // Re-announce the mode whenever the app (re)loads.
+        frame.addEventListener('load', () => tellApp(document.body.classList.contains('display-mode')));
+
+        function nativeFullscreenElement() {
+            return document.fullscreenElement || document.webkitFullscreenElement || null;
+        }
+
+        async function requestWakeLock() {
+            try {
+                if ('wakeLock' in navigator) {
+                    wakeLock = await navigator.wakeLock.request('screen');
+                }
+            } catch { /* not allowed right now; ignore */ }
+        }
+
+        function releaseWakeLock() {
+            wakeLock?.release().catch(() => { });
+            wakeLock = null;
+        }
+
+        function setDisplayMode(on, viaCss = false) {
+            document.body.classList.toggle('display-mode', on);
+            document.body.classList.toggle('css-fullscreen', on && viaCss);
+            tellApp(on);
+            if (on) {
+                requestWakeLock();
+                flashExit();
+            } else {
+                releaseWakeLock();
+            }
+        }
+
+        async function enterFullscreen() {
+            if (!currentApp) return;
+            const req = stage.requestFullscreen || stage.webkitRequestFullscreen;
+            if (req) {
+                // Some browsers and embedded webviews never settle the request,
+                // so wait at most a second for real fullscreen before falling back.
+                try { Promise.resolve(req.call(stage)).catch(() => { }); } catch { /* fall back below */ }
+                const deadline = Date.now() + 1000;
+                while (Date.now() < deadline) {
+                    if (nativeFullscreenElement() === stage) return; // fullscreenchange turns display mode on
+                    await new Promise(r => setTimeout(r, 50));
+                }
+            }
+            setDisplayMode(true, true);
+        }
+
+        function exitFullscreen() {
+            if (nativeFullscreenElement()) {
+                (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+            } else {
+                setDisplayMode(false);
+            }
+        }
+
+        function onFullscreenChange() {
+            setDisplayMode(nativeFullscreenElement() === stage);
+        }
+
+        document.addEventListener('fullscreenchange', onFullscreenChange);
+        document.addEventListener('webkitfullscreenchange', onFullscreenChange);
+
+        fullscreenBtn.addEventListener('click', enterFullscreen);
+        exitBtn.addEventListener('click', exitFullscreen);
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && document.body.classList.contains('css-fullscreen')) exitFullscreen();
+        });
+
+        // The exit button hides itself; any tap or mouse move brings it back for a few seconds.
+        let exitTimer;
+        function flashExit() {
+            exitBtn.classList.add('shown');
+            clearTimeout(exitTimer);
+            exitTimer = setTimeout(() => exitBtn.classList.remove('shown'), 3000);
+        }
+        stage.addEventListener('pointermove', flashExit);
+        stage.addEventListener('pointerdown', flashExit);
+        window.addEventListener('message', e => {
+            if (e.origin === location.origin && e.data?.type === 'smart-display:activity') flashExit();
+        });
+
+        // Wake locks are dropped when the tab is hidden; take it back on return.
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && document.body.classList.contains('display-mode')) {
+                requestWakeLock();
+            }
+        });
+    </script>
+</body>
+
+</html>
