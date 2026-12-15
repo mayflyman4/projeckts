@@ -370,14 +370,14 @@
             <div class="filters" id="filters"></div>
             <p class="hint">Live data from BVG via the free, open-source
                 <a href="https://v6.bvg.transport.rest/" target="_blank" rel="noopener">BVG REST API</a>
-                (no key needed). Only your station search text is sent. Departures refresh every 30 seconds.</p>
+                (no key needed). Only your station search text is sent. Departures refresh every 2 minutes.</p>
         </section>
     </div>
 
     <script>
         const API = 'https://v6.bvg.transport.rest';
         const STORE = 'smartDisplay.bvgDepartures';
-        const REFRESH_MS = 30 * 1000;
+        const REFRESH_MS = 2 * 60 * 1000;
         const WINDOW_MIN = 60;
         const MAX_ROWS = 14;
 
@@ -618,7 +618,7 @@
 
             const st = $('status');
             st.textContent = st.dataset.text || (lastOkAt
-                ? 'Live · updated ' + new Date(lastOkAt).toLocaleTimeString() + ' · refreshes every 30 s'
+                ? 'Live · updated ' + new Date(lastOkAt).toLocaleTimeString() + ' · refreshes every 2 min'
                 : '');
             fitToScreen();
         }
