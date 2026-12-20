@@ -195,6 +195,38 @@
             padding: 24px;
         }
 
+        /* ── Corner clock (fullscreen, non-clock apps) ──────────────────── */
+        #cornerClock {
+            position: absolute;
+            bottom: max(18px, env(safe-area-inset-bottom));
+            right: max(18px, env(safe-area-inset-right));
+            z-index: 3;
+            display: none;
+            align-items: baseline;
+            gap: 4px;
+            padding: 7px 14px;
+            border-radius: 12px;
+            background: rgba(0,0,0,0.45);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.12);
+            color: rgba(255,255,255,0.88);
+            font-family: 'SF Mono', 'Fira Mono', 'Consolas', monospace;
+            font-size: 22px;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        #cornerClock .cc-s {
+            font-size: 13px;
+            opacity: 0.6;
+            letter-spacing: 0;
+        }
+
+        body.display-mode #cornerClock.visible { display: flex; }
+
         /* Exit control, only visible in display mode */
         #exitBtn {
             position: absolute;
@@ -411,6 +443,9 @@
                 <div class="empty" id="emptyState">Choose an app from the list.</div>
                 <iframe id="appFrame" title="App" allow="fullscreen; screen-wake-lock" hidden></iframe>
                 <button id="exitBtn" type="button">Exit fullscreen</button>
+                <div id="cornerClock" aria-hidden="true">
+                    <span id="ccTime">00:00</span><span class="cc-s" id="ccSec">00</span>
+                </div>
             </div>
         </main>
     </div>
@@ -572,6 +607,41 @@
         window.addEventListener('message', e => {
             if (e.origin === location.origin && e.data?.type === 'smart-display:activity') flashExit();
         });
+
+        // ── Corner clock ───────────────────────────────────────────────────
+        const cornerClock  = document.getElementById('cornerClock');
+        const ccTimeEl     = document.getElementById('ccTime');
+        const ccSecEl      = document.getElementById('ccSec');
+
+        function updateCornerClock() {
+            const now = new Date();
+            const h   = String(now.getHours()).padStart(2,'0');
+            const m   = String(now.getMinutes()).padStart(2,'0');
+            const s   = String(now.getSeconds()).padStart(2,'0');
+            ccTimeEl.textContent = h + ':' + m;
+            ccSecEl.textContent  = s;
+        }
+
+        function syncCornerClock() {
+            const inDisplay = document.body.classList.contains('display-mode');
+            const isClock   = currentApp?.id === 'clock-timer';
+            cornerClock.classList.toggle('visible', inDisplay && !isClock);
+        }
+
+        setInterval(() => { updateCornerClock(); }, 1000);
+        updateCornerClock();
+
+        // Hook into openApp and setDisplayMode to keep corner clock in sync
+        const _origOpenApp = openApp;
+        openApp = function(id) {
+            _origOpenApp(id);
+            syncCornerClock();
+        };
+        const _origSetDisplayMode = setDisplayMode;
+        setDisplayMode = function(on, viaCss) {
+            _origSetDisplayMode(on, viaCss);
+            syncCornerClock();
+        };
 
         // ── Auto Switch ────────────────────────────────────────────────────
         const AS_KEY = 'smart-display:auto-switch';
