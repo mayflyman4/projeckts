@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>World Clocks</title>
+<style>
+:root { color-scheme: dark; --dim: rgba(255,255,255,0.45); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; font-family: Inter, Arial, sans-serif; }
+
+body {
+    background: #0d0f21;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    position: relative;
+    overflow: hidden;
+}
+
+/* ── Top bar ─────────────────────────────────────────────────── */
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    flex-shrink: 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.topbar h1 { font-size: 16px; font-weight: 700; opacity: 0.7; }
+.add-btn {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 999px;
+    color: #fff; font: inherit; font-size: 14px; font-weight: 600;
+    padding: 6px 14px; cursor: pointer; transition: background 0.2s;
+}
+.add-btn:hover { background: rgba(255,255,255,0.18); }
+
+body.display-mode .topbar { display: none; }
+
+/* ── Clock grid ──────────────────────────────────────────────── */
+.clock-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 14px;
+    padding: 16px;
+    overflow-y: auto;
+    align-content: start;
+}
+
+body.display-mode .clock-grid {
+    gap: 2vw;
+    padding: 3vh 3vw;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    align-content: center;
+}
+
+/* ── Clock card ──────────────────────────────────────────────── */
+.clock-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 20px;
+    padding: 18px 20px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    position: relative;
+    min-height: 110px;
+}
+
+body.display-mode .clock-card {
+    background: rgba(255,255,255,0.04);
+    border-color: rgba(255,255,255,0.08);
+    border-radius: 24px;
+    padding: 2.5vh 2.5vw;
+    min-height: 0;
+}
+
+.card-city {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--dim);
+}
+.card-country { font-size: 11px; color: rgba(255,255,255,0.3); }
+
+.card-time {
+    font-size: clamp(28px, 4vw, 48px);
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin-top: 6px;
+    font-variant-numeric: tabular-nums;
+}
+
+body.display-mode .card-time {
+    font-size: clamp(40px, 5.5vw, 90px);
+    margin-top: 8px;
+}
+
+.card-date { font-size: 11px; color: var(--dim); margin-top: 2px; }
+
+body.display-mode .card-date { font-size: clamp(12px, 1.2vw, 16px); }
+
+.card-offset { font-size: 10px; color: rgba(255,255,255,0.25); margin-top: 1px; }
+
+.card-remove {
+    position: absolute; top: 10px; right: 10px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 999px;
+    color: rgba(255,255,255,0.4);
+    font-size: 12px; padding: 2px 7px; cursor: pointer;
+    transition: color 0.2s, background 0.2s;
+    line-height: 1.4;
+}
+.card-remove:hover { color: #fff; background: rgba(220,50,50,0.3); }
+body.display-mode .card-remove { display: none; }
+
+/* Night overlay — dim cards that are currently nighttime */
+.clock-card.is-night { opacity: 0.65; }
+.clock-card.is-night .card-city { color: rgba(255,255,255,0.3); }
+
+/* ── Add panel (search) ──────────────────────────────────────── */
+.add-panel {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    background: rgba(10,15,30,0.95);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    display: flex;
+    flex-direction: column;
+    padding: 24px;
+    gap: 14px;
+    transform: translateY(100%);
+    transition: transform 0.3s ease;
+}
+.add-panel.open { transform: none; }
+
+.add-panel h2 { font-size: 18px; font-weight: 700; }
+.panel-close {
+    position: absolute; top: 18px; right: 18px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 999px; color: #fff; font-size: 15px;
+    padding: 5px 12px; cursor: pointer;
+}
+
+.search-row { display: flex; gap: 8px; }
+.search-input {
+    flex: 1;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 10px;
+    color: #fff; font: inherit; font-size: 15px;
+    padding: 10px 14px; outline: none;
+}
+.search-input::placeholder { color: rgba(255,255,255,0.3); }
+.search-input:focus { border-color: rgba(255,255,255,0.4); }
+
+.search-btn {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 10px;
+    color: #fff; font: inherit; font-size: 14px; font-weight: 600;
+    padding: 10px 16px; cursor: pointer; transition: background 0.2s;
+}
+.search-btn:hover { background: rgba(255,255,255,0.2); }
+
+.results { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }
+.result-item {
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.1);
+    cursor: pointer; font-size: 14px; transition: background 0.2s;
+}
+.result-item:hover { background: rgba(255,255,255,0.14); }
+.result-item .r-name { font-weight: 600; }
+.result-item .r-sub { color: var(--dim); font-size: 12px; margin-top: 2px; }
+
+/* ── Empty state ─────────────────────────────────────────────── */
+.empty {
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 10px; text-align: center; padding: 40px;
+    color: var(--dim); font-size: 15px;
+    flex: 1;
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+    <h1>World Clocks</h1>
+    <button class="add-btn" id="addBtn">+ Add City</button>
+</div>
+
+<div class="clock-grid" id="clockGrid"></div>
+
+<div class="add-panel" id="addPanel">
+    <button class="panel-close" id="panelClose">✕ Close</button>
+    <h2>Add a City</h2>
+    <div class="search-row">
+        <input class="search-input" id="searchInput" placeholder="Search city…" autocomplete="off">
+        <button class="search-btn" id="searchBtn">Search</button>
+    </div>
+    <div class="results" id="results"></div>
+</div>
+
+<script>
+const STORE_KEY = 'world-clocks:cities';
+const GEO_API   = 'https://geocoding-api.open-meteo.com/v1/search';
+
+const DEFAULTS = [
+    { id:'London',    city:'London',    country:'UK',      tz:'Europe/London'      },
+    { id:'NewYork',   city:'New York',  country:'USA',     tz:'America/New_York'   },
+    { id:'Tokyo',     city:'Tokyo',     country:'Japan',   tz:'Asia/Tokyo'         },
+    { id:'Sydney',    city:'Sydney',    country:'Australia',tz:'Australia/Sydney'  },
+];
+
+let cities = [];
+try { cities = JSON.parse(localStorage.getItem(STORE_KEY)) || []; } catch {}
+if (!cities.length) { cities = DEFAULTS.map(c => ({...c})); save(); }
+
+const grid     = document.getElementById('clockGrid');
+const addBtn   = document.getElementById('addBtn');
+const addPanel = document.getElementById('addPanel');
+const panelClose = document.getElementById('panelClose');
+const searchInput= document.getElementById('searchInput');
+const searchBtn  = document.getElementById('searchBtn');
+const resultsEl  = document.getElementById('results');
+
+addBtn.addEventListener('click', () => { addPanel.classList.add('open'); searchInput.focus(); });
+panelClose.addEventListener('click', () => { addPanel.classList.remove('open'); });
+
+function save() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(cities)); } catch {}
+}
+
+function utcOffset(tz) {
+    try {
+        const now = new Date();
+        const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+        const localStr = new Intl.DateTimeFormat('en-US', {timeZone: tz, hour:'2-digit', minute:'2-digit', hour12: false}).format(now);
+        const [h, m] = localStr.split(':').map(Number);
+        const totalMin = h * 60 + m;
+        const utcTotalMin = new Date(utcMs).getHours() * 60 + new Date(utcMs).getMinutes();
+        let diff = totalMin - utcTotalMin;
+        if (diff > 720) diff -= 1440;
+        if (diff < -720) diff += 1440;
+        const sign = diff >= 0 ? '+' : '-';
+        const absH = Math.floor(Math.abs(diff) / 60);
+        const absM = Math.abs(diff) % 60;
+        return `UTC${sign}${absH}${absM ? ':' + String(absM).padStart(2,'0') : ''}`;
+    } catch { return ''; }
+}
+
+function isNight(tz) {
+    try {
+        const h = parseInt(new Intl.DateTimeFormat('en-US', {timeZone: tz, hour:'numeric', hour12: false}).format(new Date()));
+        return h < 6 || h >= 21;
+    } catch { return false; }
+}
+
+function timeInZone(tz) {
+    try {
+        return new Intl.DateTimeFormat('en-US', {
+            timeZone: tz, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+        }).format(new Date()).replace(/^24:/, '00:');
+    } catch { return '--:--:--'; }
+}
+
+function dateInZone(tz) {
+    try {
+        return new Intl.DateTimeFormat('en-US', {
+            timeZone: tz, weekday: 'short', month: 'short', day: 'numeric'
+        }).format(new Date());
+    } catch { return ''; }
+}
+
+function renderGrid() {
+    grid.innerHTML = '';
+    if (!cities.length) {
+        const em = document.createElement('div');
+        em.className = 'empty';
+        em.innerHTML = '<div style="font-size:36px">🌍</div><div>No clocks yet.<br>Tap <strong>+ Add City</strong> to get started.</div>';
+        grid.appendChild(em);
+        return;
+    }
+    for (const c of cities) {
+        const card = document.createElement('div');
+        card.className = 'clock-card' + (isNight(c.tz) ? ' is-night' : '');
+        card.dataset.id = c.id;
+        card.innerHTML = `
+            <button class="card-remove" data-id="${c.id}">✕</button>
+            <div class="card-city">${c.city}</div>
+            <div class="card-country">${c.country}</div>
+            <div class="card-time" data-tz="${c.tz}"></div>
+            <div class="card-date" data-tz-date="${c.tz}"></div>
+            <div class="card-offset">${utcOffset(c.tz)}</div>
+        `;
+        grid.appendChild(card);
+    }
+
+    grid.querySelectorAll('.card-remove').forEach(btn => {
+        btn.addEventListener('click', () => {
+            cities = cities.filter(c => c.id !== btn.dataset.id);
+            save(); renderGrid();
+        });
+    });
+
+    tick();
+}
+
+function tick() {
+    grid.querySelectorAll('[data-tz]').forEach(el => {
+        el.textContent = timeInZone(el.dataset.tz);
+    });
+    grid.querySelectorAll('[data-tz-date]').forEach(el => {
+        el.textContent = dateInZone(el.dataset.tzDate);
+    });
+    // Update night class every minute boundary
+    if (new Date().getSeconds() === 0) {
+        grid.querySelectorAll('.clock-card').forEach(card => {
+            const tz = card.querySelector('[data-tz]')?.dataset.tz;
+            if (tz) card.classList.toggle('is-night', isNight(tz));
+        });
+    }
+}
+
+setInterval(tick, 1000);
+renderGrid();
+
+// City search
+async function searchCities(query) {
+    if (!query.trim()) return;
+    searchBtn.textContent = '…';
+    resultsEl.innerHTML = '';
+    try {
+        const r = await fetch(`${GEO_API}?name=${encodeURIComponent(query)}&count=8&language=en&format=json`);
+        const d = await r.json();
+        const items = (d.results || []).filter(x => x.timezone);
+        if (!items.length) {
+            resultsEl.innerHTML = '<div style="color:rgba(255,255,255,0.4);font-size:13px;">No results</div>';
+            return;
+        }
+        for (const item of items) {
+            if (cities.find(c => c.tz === item.timezone && c.city === item.name)) continue;
+            const el = document.createElement('div');
+            el.className = 'result-item';
+            const sub = [item.admin1, item.country].filter(Boolean).join(', ');
+            el.innerHTML = `<div class="r-name">${item.name}</div><div class="r-sub">${sub} · ${item.timezone}</div>`;
+            el.addEventListener('click', () => {
+                cities.push({ id: item.name + '_' + Date.now(), city: item.name, country: item.country || '', tz: item.timezone });
+                save(); renderGrid();
+                addPanel.classList.remove('open');
+                searchInput.value = '';
+                resultsEl.innerHTML = '';
+            });
+            resultsEl.appendChild(el);
+        }
+    } catch { resultsEl.innerHTML = '<div style="color:rgba(255,255,255,0.4);font-size:13px;">Search failed</div>'; }
+    finally { searchBtn.textContent = 'Search'; }
+}
+
+searchBtn.addEventListener('click', () => searchCities(searchInput.value));
+searchInput.addEventListener('keydown', e => { if (e.key === 'Enter') searchCities(searchInput.value); });
+
+// Display mode
+window.addEventListener('message', e => {
+    if (e.data?.type === 'smart-display:mode')
+        document.body.classList.toggle('display-mode', e.data.display);
+});
+function signalActivity() { window.parent?.postMessage({ type: 'smart-display:activity' }, '*'); }
+document.addEventListener('pointermove', signalActivity);
+document.addEventListener('pointerdown', signalActivity);
+</script>
+</body>
+</html>

@@ -932,18 +932,25 @@
 
         // ── Number color (+ multicolor) ────────────────────────────────────
         const NUM_COLORS = [
-            {id:'white', dot:'#ffffff',color:'#ffffff',label:'White'     },
-            {id:'violet',dot:'#a78bfa',color:'#a78bfa',label:'Violet'    },
-            {id:'blue',  dot:'#60a5fa',color:'#60a5fa',label:'Blue'      },
-            {id:'cyan',  dot:'#22d3ee',color:'#22d3ee',label:'Cyan'      },
-            {id:'green', dot:'#4ade80',color:'#4ade80',label:'Green'     },
-            {id:'yellow',dot:'#fbbf24',color:'#fbbf24',label:'Yellow'    },
-            {id:'orange',dot:'#fb923c',color:'#fb923c',label:'Orange'    },
-            {id:'red',   dot:'#f87171',color:'#f87171',label:'Red'       },
-            {id:'pink',  dot:'#f472b6',color:'#f472b6',label:'Pink'      },
-            {id:'multi', dot:null,     color:null,     label:'Multicolor'},
+            // Soft
+            {id:'white',  dot:'#ffffff',color:'#ffffff',label:'White'       },
+            {id:'violet', dot:'#a78bfa',color:'#a78bfa',label:'Violet'      },
+            {id:'blue',   dot:'#60a5fa',color:'#60a5fa',label:'Blue'        },
+            {id:'cyan',   dot:'#22d3ee',color:'#22d3ee',label:'Cyan'        },
+            {id:'green',  dot:'#4ade80',color:'#4ade80',label:'Green'       },
+            {id:'yellow', dot:'#fbbf24',color:'#fbbf24',label:'Yellow'      },
+            {id:'orange', dot:'#fb923c',color:'#fb923c',label:'Orange'      },
+            {id:'red',    dot:'#f87171',color:'#f87171',label:'Red'         },
+            {id:'pink',   dot:'#f472b6',color:'#f472b6',label:'Pink'        },
+            // Neon
+            {id:'n-lime', dot:'#39ff14',color:'#39ff14',label:'Neon Green'  },
+            {id:'n-blue', dot:'#00cfff',color:'#00cfff',label:'Neon Blue'   },
+            {id:'n-pink', dot:'#ff2d78',color:'#ff2d78',label:'Neon Pink'   },
+            {id:'n-yell', dot:'#ffee00',color:'#ffee00',label:'Neon Yellow' },
+            {id:'n-ora',  dot:'#ff6a00',color:'#ff6a00',label:'Neon Orange' },
+            {id:'multi',  dot:null,     color:null,     label:'Multicolor'  },
         ];
-        const MULTI_CYCLE = ['#a78bfa','#60a5fa','#22d3ee','#4ade80','#fbbf24','#fb923c','#f87171','#f472b6'];
+        const MULTI_CYCLE = ['#a78bfa','#00cfff','#39ff14','#ffee00','#ff6a00','#f87171','#ff2d78'];
         let activeNum = store.get('ct.numColor','white');
         let multiIdx = 0, multiTimer = null;
 
