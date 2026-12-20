@@ -304,7 +304,7 @@
 
         /* Push iframe content below the iOS status bar in display mode */
         body.display-mode #stage {
-            padding-top: env(safe-area-inset-top);
+            padding-top: calc(env(safe-area-inset-top) + 24px);
         }
 
         #stage:fullscreen,
