@@ -240,6 +240,109 @@
             height: 100%;
         }
 
+        /* ── Auto Switch ───────────────────────────────────────────────── */
+        .auto-switch-panel {
+            margin-top: 14px;
+            padding: 13px 14px;
+            border-radius: 16px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            flex-shrink: 0;
+        }
+
+        .as-title {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #7a80b0;
+        }
+
+        .as-apps {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .as-app-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13.5px;
+            color: #c3c9ff;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .as-app-row input[type="checkbox"] {
+            width: 15px;
+            height: 15px;
+            accent-color: #7c3aed;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .as-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .as-label {
+            font-size: 12.5px;
+            color: #9aa0c6;
+            white-space: nowrap;
+        }
+
+        .as-select {
+            flex: 1;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 8px;
+            color: #eef2ff;
+            font: inherit;
+            font-size: 13px;
+            padding: 5px 8px;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .as-btn {
+            width: 100%;
+            padding: 9px 0;
+            font: inherit;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: white;
+            background: #5b21b6;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.15s;
+        }
+
+        .as-btn:hover:not(:disabled) { background: #6d28d9; transform: translateY(-1px); }
+        .as-btn.running { background: #7f1d1d; }
+        .as-btn.running:hover { background: #991b1b; }
+        .as-btn:disabled { opacity: 0.35; cursor: default; transform: none; }
+
+        .as-progress {
+            height: 3px;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.1);
+            overflow: hidden;
+        }
+
+        .as-progress-bar {
+            height: 100%;
+            background: #7c3aed;
+            border-radius: 999px;
+            width: 100%;
+        }
+
         @media (max-width: 760px) {
             body {
                 padding: 12px;
@@ -276,6 +379,26 @@
             <p class="intro">Pick an app, then hit <strong>Fullscreen</strong> to turn this screen into an always-on
                 display.</p>
             <nav class="nav-container" id="navContainer" aria-label="Apps"></nav>
+            <div class="auto-switch-panel" id="autoSwitchPanel">
+                <span class="as-title">Auto Switch</span>
+                <div class="as-apps" id="asApps"></div>
+                <div class="as-row">
+                    <span class="as-label">Every</span>
+                    <select class="as-select" id="asInterval">
+                        <option value="10">10 sec</option>
+                        <option value="30">30 sec</option>
+                        <option value="60" selected>1 min</option>
+                        <option value="120">2 min</option>
+                        <option value="300">5 min</option>
+                        <option value="600">10 min</option>
+                        <option value="900">15 min</option>
+                        <option value="1800">30 min</option>
+                    </select>
+                </div>
+                <div class="as-progress" id="asProgress" hidden><div class="as-progress-bar" id="asProgressBar"></div></div>
+                <button class="as-btn" id="asStartBtn" disabled>▶ Start</button>
+            </div>
+
             <div class="footer"><a href="../../">← All projects</a></div>
         </aside>
 
@@ -449,6 +572,107 @@
         window.addEventListener('message', e => {
             if (e.origin === location.origin && e.data?.type === 'smart-display:activity') flashExit();
         });
+
+        // ── Auto Switch ────────────────────────────────────────────────────
+        const AS_KEY = 'smart-display:auto-switch';
+        let asTimer = null, asIdx = 0;
+
+        const asAppsEl    = document.getElementById('asApps');
+        const asIntervalEl= document.getElementById('asInterval');
+        const asStartBtn  = document.getElementById('asStartBtn');
+        const asProgressEl= document.getElementById('asProgress');
+        const asProgressBar=document.getElementById('asProgressBar');
+
+        function loadAsSettings() {
+            try {
+                const v = JSON.parse(localStorage.getItem(AS_KEY) || '{}');
+                return {
+                    selected: Array.isArray(v.selected) ? v.selected : APPS.map(a => a.id),
+                    interval: Number(v.interval) || 60
+                };
+            } catch { return { selected: APPS.map(a => a.id), interval: 60 }; }
+        }
+
+        function saveAsSettings() {
+            try { localStorage.setItem(AS_KEY, JSON.stringify({ selected: getAsSelected(), interval: Number(asIntervalEl.value) })); } catch {}
+        }
+
+        function getAsSelected() {
+            return Array.from(asAppsEl.querySelectorAll('input[type=checkbox]'))
+                .filter(cb => cb.checked).map(cb => cb.dataset.id);
+        }
+
+        function updateAsBtn() {
+            const ok = getAsSelected().length >= 2;
+            if (!asTimer) { asStartBtn.disabled = !ok; }
+        }
+
+        function buildAsApps() {
+            const saved = loadAsSettings();
+            asAppsEl.innerHTML = '';
+            for (const app of APPS) {
+                const label = document.createElement('label');
+                label.className = 'as-app-row';
+                const cb = document.createElement('input');
+                cb.type = 'checkbox';
+                cb.dataset.id = app.id;
+                cb.checked = saved.selected.includes(app.id);
+                cb.addEventListener('change', () => { saveAsSettings(); updateAsBtn(); });
+                const span = document.createElement('span');
+                span.textContent = app.name;
+                label.append(cb, span);
+                asAppsEl.appendChild(label);
+            }
+            asIntervalEl.value = String(saved.interval);
+            updateAsBtn();
+        }
+
+        asIntervalEl.addEventListener('change', saveAsSettings);
+
+        function animateProgress(secs) {
+            asProgressBar.style.transition = 'none';
+            asProgressBar.style.width = '100%';
+            requestAnimationFrame(() => requestAnimationFrame(() => {
+                asProgressBar.style.transition = `width ${secs}s linear`;
+                asProgressBar.style.width = '0%';
+            }));
+        }
+
+        function startAutoSwitch() {
+            const sel = getAsSelected();
+            if (sel.length < 2) return;
+            const secs = Number(asIntervalEl.value);
+            saveAsSettings();
+
+            const curIdx = sel.indexOf(currentApp?.id);
+            asIdx = curIdx >= 0 ? curIdx : 0;
+
+            asStartBtn.textContent = '⏹ Stop';
+            asStartBtn.classList.add('running');
+            asStartBtn.disabled = false;
+            asProgressEl.removeAttribute('hidden');
+            animateProgress(secs);
+
+            asTimer = setInterval(() => {
+                asIdx = (asIdx + 1) % sel.length;
+                location.hash = sel[asIdx];
+                animateProgress(secs);
+            }, secs * 1000);
+        }
+
+        function stopAutoSwitch() {
+            clearInterval(asTimer); asTimer = null;
+            asProgressEl.setAttribute('hidden', '');
+            asProgressBar.style.transition = 'none';
+            asProgressBar.style.width = '0%';
+            asStartBtn.textContent = '▶ Start';
+            asStartBtn.classList.remove('running');
+            updateAsBtn();
+        }
+
+        asStartBtn.addEventListener('click', () => { if (asTimer) stopAutoSwitch(); else startAutoSwitch(); });
+
+        buildAsApps();
 
         // Wake locks are dropped when the tab is hidden; take it back on return.
         document.addEventListener('visibilitychange', () => {
