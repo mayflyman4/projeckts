@@ -1309,36 +1309,23 @@
             intervalRow.appendChild(btn);
         }
 
-        // GP URLs are stored as strings in localStorage (no re-fetch needed unless expired)
-        let gpPhotoUrls = store.get('ct.gp_urls', []);
-        const GP_KEY    = 'ct.gp_urls';
-        const GP_PROXY  = 'https://api.allorigins.win/raw?url=';
-
-        function allPhotos() { return [...photos, ...gpPhotoUrls]; }
+        const GP_PROXY = 'https://api.allorigins.win/raw?url=';
 
         function updatePhotoStatus() {
-            const all = allPhotos();
-            if (!all.length) { photoStatus.textContent='No photos selected'; photoStatus.classList.remove('has-photos'); return; }
-            const parts = [];
-            if (photos.length)    parts.push(`${photos.length} local`);
-            if (gpPhotoUrls.length) parts.push(`${gpPhotoUrls.length} from Google Photos`);
-            photoStatus.textContent = `✓ ${parts.join(' · ')}`;
+            if (!photos.length) { photoStatus.textContent='No photos selected'; photoStatus.classList.remove('has-photos'); return; }
+            photoStatus.textContent = `✓ ${photos.length} photo${photos.length>1?'s':''} loaded`;
             photoStatus.classList.add('has-photos');
         }
         function applyPhoto() {
-            const all = allPhotos();
-            if (!all.length) { document.body.style.backgroundImage=''; return; }
-            const url = all[photoIdx % all.length];
+            if (!photos.length) { document.body.style.backgroundImage=''; return; }
             const dim = store.get('ct.dim', 50) / 100;
-            document.body.style.backgroundImage=`linear-gradient(rgba(0,0,0,${dim}),rgba(0,0,0,${dim})),url('${url}')`;
+            document.body.style.backgroundImage=`linear-gradient(rgba(0,0,0,${dim}),rgba(0,0,0,${dim})),url('${photos[photoIdx]}')`;
             document.body.style.backgroundSize='cover,cover';
             document.body.style.backgroundPosition='center,center';
         }
         function startPhotoRotation() {
             clearInterval(photoRotateTimer); photoRotateTimer=null;
-            if (allPhotos().length>1) photoRotateTimer=setInterval(()=>{
-                photoIdx=(photoIdx+1)%allPhotos().length; applyPhoto();
-            }, photoIntervalMs);
+            if (photos.length>1) photoRotateTimer=setInterval(()=>{ photoIdx=(photoIdx+1)%photos.length; applyPhoto(); }, photoIntervalMs);
         }
         function handleFiles(files) {
             const imgs=Array.from(files).filter(f=>f.type.startsWith('image/'));
@@ -1352,14 +1339,12 @@
         document.getElementById('photoFolderInput').addEventListener('change',e=>handleFiles(e.target.files));
         document.getElementById('clearPhotosBtn').addEventListener('click',()=>{
             photos.forEach(u=>URL.revokeObjectURL(u));
-            photos=[]; gpPhotoUrls=[]; photoIdx=0;
-            clearInterval(photoRotateTimer); photoRotateTimer=null;
+            photos=[]; photoIdx=0; clearInterval(photoRotateTimer); photoRotateTimer=null;
             document.body.style.backgroundImage='';
             document.getElementById('photoFileInput').value='';
             document.getElementById('photoFolderInput').value='';
             document.getElementById('gpStatus').textContent='';
             document.getElementById('gpInput').value='';
-            store.set(GP_KEY, []);
             updatePhotoStatus();
             idbClear().catch(()=>{});
         });
@@ -1375,44 +1360,70 @@
             gpStatusEl.style.color = 'var(--dim)';
             gpStatusEl.textContent = '⏳ Fetching album…';
             try {
-                const controller = new AbortController();
-                const timer = setTimeout(() => controller.abort(), 20000);
-                const res = await fetch(GP_PROXY + encodeURIComponent(albumUrl), { signal: controller.signal });
-                clearTimeout(timer);
-                if (!res.ok) throw new Error(`Server returned ${res.status}`);
+                // 1. Fetch the album page via CORS proxy
+                const ctrl1 = new AbortController();
+                const t1 = setTimeout(() => ctrl1.abort(), 20000);
+                const res = await fetch(GP_PROXY + encodeURIComponent(albumUrl), { signal: ctrl1.signal });
+                clearTimeout(t1);
+                if (!res.ok) throw new Error(`Proxy returned ${res.status}`);
                 const html = await res.text();
 
-                // Extract lh3.googleusercontent.com photo URLs from embedded JSON
+                // 2. Extract lh3.googleusercontent.com photo URLs from embedded JSON
                 const raw = [...html.matchAll(/https?:\/\/lh3\.googleusercontent\.com\/[^"'\s\]\\>]+/g)]
                     .map(m => m[0]);
                 const seen = new Set();
                 const urls = [];
                 for (const u of raw) {
                     const base = u.split('=')[0];
-                    // /pw/ = personal photos, /a/ = album art — keep both; skip tiny avatars
                     if (!seen.has(base) && base.length > 60) {
                         seen.add(base);
                         urls.push(base + '=w1920-h1080');
                     }
                 }
-
                 if (!urls.length) {
                     gpStatusEl.style.color = '#fbbf24';
                     gpStatusEl.textContent = '⚠️ No photos found — make sure the album is shared with "Anyone with the link".';
                     return;
                 }
 
-                gpPhotoUrls = urls;
-                store.set(GP_KEY, urls);
-                photoIdx = 0;
-                applyPhoto(); startPhotoRotation(); updatePhotoStatus();
+                // 3. Download each photo as a blob (batches of 4 concurrent)
+                const blobs = [];
+                const BATCH = 4;
+                for (let i = 0; i < urls.length; i += BATCH) {
+                    gpStatusEl.textContent = `⏳ Downloading photos… ${Math.min(i, urls.length)} / ${urls.length}`;
+                    const batch = urls.slice(i, i + BATCH);
+                    const results = await Promise.allSettled(
+                        batch.map(url => fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }))
+                    );
+                    for (const r of results) { if (r.status === 'fulfilled') blobs.push(r.value); }
+                }
+
+                if (!blobs.length) {
+                    gpStatusEl.style.color = '#f87171';
+                    gpStatusEl.textContent = '✗ Photos found but could not be downloaded (access restricted).';
+                    return;
+                }
+
+                // 4. Load existing IDB blobs, merge, save all back to IDB
+                const existing = await idbLoad();
+                const existingBlobs = existing.map(r => r.blob);
+                const allBlobs = [...existingBlobs, ...blobs];
+                await idbSave(allBlobs);
+
+                // 5. Rebuild object URLs
+                photos.forEach(u => URL.revokeObjectURL(u));
+                photos = allBlobs.map(b => URL.createObjectURL(b));
+                photoIdx = 0; applyPhoto(); startPhotoRotation(); updatePhotoStatus();
+
+                const skipped = urls.length - blobs.length;
                 gpStatusEl.style.color = '#4ade80';
-                gpStatusEl.textContent = `✓ ${urls.length} photos loaded`;
+                gpStatusEl.textContent = `✓ ${blobs.length} photo${blobs.length>1?'s':''} saved locally` +
+                    (skipped ? ` (${skipped} skipped)` : '');
             } catch (e) {
                 gpStatusEl.style.color = '#f87171';
                 gpStatusEl.textContent = e.name === 'AbortError'
-                    ? '✗ Timed out — the album may be too large or your connection is slow.'
-                    : `✗ Could not load album: ${e.message}`;
+                    ? '✗ Timed out — check your connection or try a smaller album.'
+                    : `✗ ${e.message}`;
             } finally {
                 gpLoadBtn.disabled = false;
             }
@@ -1430,10 +1441,7 @@
         });
         gpInput.addEventListener('keydown', e => { if (e.key === 'Enter') gpLoadBtn.click(); });
 
-        // Restore GP photos on page load (URLs already in localStorage)
-        if (gpPhotoUrls.length) { applyPhoto(); startPhotoRotation(); updatePhotoStatus(); }
-
-        // Restore local photos from IDB (GP URLs already restored above from localStorage)
+        // Restore photos from IDB on page load
         idbLoad().then(records => {
             if (!records.length) return;
             photos = records.map(r => URL.createObjectURL(r.blob));
