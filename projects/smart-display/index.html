@@ -177,13 +177,17 @@
             flex: 1;
             min-height: 0;
             background: #0d0f21;
+            overflow: hidden;
         }
 
         #appFrame {
+            position: absolute;
+            inset: 0;
             width: 100%;
             height: 100%;
             border: 0;
-            display: block;
+            transform-origin: center center;
+            transition: transform 0.25s ease;
         }
 
         .empty {
@@ -213,7 +217,7 @@
             border: 1px solid rgba(255,255,255,0.12);
             color: rgba(255,255,255,0.88);
             font-family: 'SF Mono', 'Fira Mono', 'Consolas', monospace;
-            font-size: 32px;
+            font-size: 64px;
             font-weight: 600;
             letter-spacing: 0.03em;
             cursor: pointer;
@@ -228,7 +232,7 @@
         }
 
         #cornerClock .cc-s {
-            font-size: 18px;
+            font-size: 36px;
             opacity: 0.6;
             letter-spacing: 0;
         }
@@ -303,6 +307,61 @@
             width: 100%;
             height: 100%;
         }
+
+        /* ── Zoom controls ─────────────────────────────────────────────── */
+        .zoom-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .zoom-btn {
+            padding: 8px 13px;
+            font: inherit;
+            font-weight: 700;
+            font-size: 18px;
+            line-height: 1;
+            color: white;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.18);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .zoom-btn:hover { background: rgba(255,255,255,0.2); }
+        .zoom-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: rgba(255,255,255,0.6);
+            min-width: 42px;
+            text-align: center;
+        }
+        /* Fullscreen zoom overlay — shares exitBtn show/hide */
+        #zoomOverlay {
+            position: absolute;
+            top: max(12px, env(safe-area-inset-top));
+            left: max(12px, env(safe-area-inset-left));
+            z-index: 2;
+            display: none;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 999px;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+        body.display-mode #zoomOverlay { display: flex; }
+        body.display-mode #zoomOverlay.shown { opacity: 1; }
+        #zoomOverlay .zoom-btn {
+            padding: 5px 11px;
+            font-size: 16px;
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+        }
+        #zoomOverlay .zoom-btn:hover { background: rgba(255,255,255,0.15); }
+        #zoomOverlay .zoom-label { font-size: 13px; }
 
         /* ── Auto Switch ───────────────────────────────────────────────── */
         .auto-switch-panel {
@@ -469,11 +528,21 @@
         <main class="page-shell viewer">
             <div class="viewer-bar">
                 <div class="viewer-title" id="viewerTitle">No app selected</div>
+                <div class="zoom-row">
+                    <button class="zoom-btn" id="zoomOutBtn" title="Zoom out">−</button>
+                    <span class="zoom-label" id="zoomLabel">100%</span>
+                    <button class="zoom-btn" id="zoomInBtn" title="Zoom in">+</button>
+                </div>
                 <button class="btn" id="fullscreenBtn" type="button" disabled>⛶ Fullscreen</button>
             </div>
             <div id="stage">
                 <div class="empty" id="emptyState">Choose an app from the list.</div>
                 <iframe id="appFrame" title="App" allow="fullscreen; screen-wake-lock" hidden></iframe>
+                <div id="zoomOverlay">
+                    <button class="zoom-btn" id="fsZoomOutBtn">−</button>
+                    <span class="zoom-label" id="fsZoomLabel">100%</span>
+                    <button class="zoom-btn" id="fsZoomInBtn">+</button>
+                </div>
                 <button id="exitBtn" type="button">Exit fullscreen</button>
                 <div id="iosHint">Open in <strong>Safari</strong> → Share → <strong>Add to Home Screen</strong> for true fullscreen on iPad/iPhone</div>
                 <div id="cornerClock" aria-hidden="true">
@@ -652,6 +721,49 @@
         window.addEventListener('message', e => {
             if (e.origin === location.origin && e.data?.type === 'smart-display:activity') flashExit();
         });
+
+        // ── App zoom ───────────────────────────────────────────────────────
+        const ZOOM_KEY   = 'smart-display:zoom';
+        const ZOOM_STEPS = [0.5, 0.6, 0.7, 0.75, 0.8, 0.9, 1.0, 1.1, 1.25, 1.5, 1.75, 2.0];
+        let zoomIdx = (() => {
+            const saved = parseFloat(localStorage.getItem(ZOOM_KEY) || '1');
+            const idx = ZOOM_STEPS.findIndex(z => z >= saved - 0.01);
+            return idx === -1 ? ZOOM_STEPS.indexOf(1.0) : idx;
+        })();
+
+        function applyZoom() {
+            const z = ZOOM_STEPS[zoomIdx];
+            frame.style.transform = `scale(${z})`;
+            const label = Math.round(z * 100) + '%';
+            document.getElementById('zoomLabel').textContent   = label;
+            document.getElementById('fsZoomLabel').textContent = label;
+            try { localStorage.setItem(ZOOM_KEY, z); } catch {}
+        }
+
+        function zoomIn()  { if (zoomIdx < ZOOM_STEPS.length - 1) { zoomIdx++; applyZoom(); } }
+        function zoomOut() { if (zoomIdx > 0)                      { zoomIdx--; applyZoom(); } }
+
+        document.getElementById('zoomInBtn').addEventListener('click',   zoomIn);
+        document.getElementById('zoomOutBtn').addEventListener('click',  zoomOut);
+        document.getElementById('fsZoomInBtn').addEventListener('click',  () => { zoomIn();  flashExit(); });
+        document.getElementById('fsZoomOutBtn').addEventListener('click', () => { zoomOut(); flashExit(); });
+
+        // Show zoom overlay together with exit button
+        const zoomOverlay = document.getElementById('zoomOverlay');
+        const _origFlashExit = flashExit;
+        flashExit = function() {
+            _origFlashExit();
+            zoomOverlay.classList.add('shown');
+            // piggyback on exitTimer: when exit fades, zoom fades too
+            const _origTimer = exitTimer;
+            clearTimeout(_origTimer);
+            exitTimer = setTimeout(() => {
+                exitBtn.classList.remove('shown');
+                zoomOverlay.classList.remove('shown');
+            }, 3000);
+        };
+
+        applyZoom(); // apply saved zoom on load
 
         // ── Corner clock ───────────────────────────────────────────────────
         const cornerClock  = document.getElementById('cornerClock');
