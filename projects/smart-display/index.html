@@ -296,6 +296,12 @@
         // ── App registry: add a new app with one line here. ──────────────
         const APPS = [
             {
+                id: 'clock-timer',
+                name: 'Clock & Timer',
+                description: 'Full-screen clock with a countdown timer.',
+                path: 'apps/clock-timer/',
+            },
+            {
                 id: 'youtube-subscribers',
                 name: 'YouTube Subscribers',
                 description: 'Live subscriber count for any channel.',
@@ -355,7 +361,7 @@
         }
 
         window.addEventListener('hashchange', () => openApp(location.hash.slice(1)));
-        openApp(location.hash.slice(1) || APPS[0].id);
+        openApp(location.hash.slice(1) || 'clock-timer');
 
         // ── Display mode (fullscreen) ─────────────────────────────────────
         function tellApp(displayMode) {

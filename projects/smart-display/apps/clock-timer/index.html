@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Clock &amp; Timer</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            background: #0d0f21;
+            color: #f6f7ff;
+            --accent: #a58cff;
+            --accent2: #7ee2a8;
+            --dim: #9aa0c6;
+        }
+
+        * { box-sizing: border-box; }
+
+        [hidden] { display: none !important; }
+
+        html, body {
+            height: 100%;
+            margin: 0;
+        }
+
+        body {
+            font-family: Inter, Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            background: #0d0f21;
+            overflow: hidden;
+        }
+
+        /* ── Tab bar ─────────────────────────────────────────────────── */
+        .tab-bar {
+            display: flex;
+            gap: 4px;
+            padding: 14px 20px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            background: rgba(0,0,0,0.3);
+            flex-shrink: 0;
+        }
+
+        .tab-btn {
+            padding: 10px 22px;
+            font: inherit;
+            font-weight: 700;
+            font-size: 15px;
+            color: var(--dim);
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -1px;
+            cursor: pointer;
+            transition: color 0.2s, border-color 0.2s;
+        }
+
+        .tab-btn[aria-selected="true"] {
+            color: #f6f7ff;
+            border-bottom-color: var(--accent);
+        }
+
+        .tab-btn:hover:not([aria-selected="true"]) {
+            color: #d7dbf5;
+        }
+
+        /* ── Panels ──────────────────────────────────────────────────── */
+        .panels {
+            flex: 1;
+            min-height: 0;
+            position: relative;
+        }
+
+        .panel {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 32px 24px;
+        }
+
+        /* ── Clock panel ─────────────────────────────────────────────── */
+        .clock-time {
+            font-size: clamp(72px, 18vw, 180px);
+            font-weight: 800;
+            letter-spacing: -0.04em;
+            font-variant-numeric: tabular-nums;
+            line-height: 1;
+            color: #fff;
+            text-shadow: 0 0 60px rgba(165,140,255,0.4);
+        }
+
+        .clock-seconds {
+            font-size: 0.45em;
+            font-weight: 600;
+            color: var(--accent);
+            vertical-align: super;
+            margin-left: 4px;
+        }
+
+        .clock-date {
+            margin-top: 16px;
+            font-size: clamp(18px, 3.5vw, 32px);
+            font-weight: 500;
+            color: var(--dim);
+            letter-spacing: 0.02em;
+        }
+
+        .clock-controls {
+            margin-top: 32px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .pill-btn {
+            padding: 8px 18px;
+            font: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--dim);
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 999px;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .pill-btn:hover, .pill-btn.active {
+            background: rgba(165,140,255,0.2);
+            color: #f6f7ff;
+            border-color: rgba(165,140,255,0.5);
+        }
+
+        /* ── Timer panel ─────────────────────────────────────────────── */
+        .timer-display {
+            font-size: clamp(72px, 18vw, 180px);
+            font-weight: 800;
+            letter-spacing: -0.04em;
+            font-variant-numeric: tabular-nums;
+            line-height: 1;
+            color: #fff;
+            transition: color 0.4s;
+        }
+
+        .timer-display.finished {
+            color: #ff8f8f;
+            animation: pulse 0.8s ease-in-out infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { opacity: 1; }
+            to   { opacity: 0.5; }
+        }
+
+        .timer-sep {
+            color: var(--accent);
+            opacity: 0.7;
+        }
+
+        /* Editable input fields (shown when stopped) */
+        .timer-inputs {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 20px;
+        }
+
+        .timer-input-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .timer-input-label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--dim);
+        }
+
+        .timer-seg {
+            width: 80px;
+            padding: 10px 0;
+            font: inherit;
+            font-size: 28px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            color: #f6f7ff;
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 10px;
+            text-align: center;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .timer-seg:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: rgba(165,140,255,0.1);
+        }
+
+        .timer-seg-sep {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--dim);
+            padding-bottom: 20px;
+        }
+
+        .timer-controls {
+            margin-top: 28px;
+            display: flex;
+            gap: 14px;
+            align-items: center;
+        }
+
+        .ctrl-btn {
+            padding: 14px 32px;
+            font: inherit;
+            font-size: 17px;
+            font-weight: 700;
+            color: #fff;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+
+        .ctrl-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        .ctrl-btn:active {
+            transform: translateY(0);
+        }
+
+        .ctrl-btn.start  { background: linear-gradient(135deg, #667eea, #764ba2); }
+        .ctrl-btn.pause  { background: linear-gradient(135deg, #f6a623, #c9780c); }
+        .ctrl-btn.reset  { background: rgba(255,255,255,0.1); color: var(--dim); border: 1px solid rgba(255,255,255,0.1); }
+
+        .timer-progress {
+            width: min(400px, 80vw);
+            height: 4px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 999px;
+            margin-top: 24px;
+            overflow: hidden;
+        }
+
+        .timer-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            border-radius: 999px;
+            transition: width 0.5s linear;
+        }
+
+        /* ── Display mode ────────────────────────────────────────────── */
+        body.display-mode .tab-bar {
+            display: none;
+        }
+
+        body.display-mode .panel {
+            padding: 4vh 4vw;
+        }
+
+        body.display-mode .clock-time {
+            font-size: clamp(80px, 22vw, 240px);
+        }
+
+        body.display-mode .clock-date {
+            font-size: clamp(20px, 4vw, 48px);
+        }
+
+        body.display-mode .timer-display {
+            font-size: clamp(80px, 22vw, 240px);
+        }
+
+        body.display-mode .clock-controls,
+        body.display-mode .timer-inputs,
+        body.display-mode .timer-controls,
+        body.display-mode .timer-progress {
+            display: none !important;
+        }
+
+        body.display-mode .timer-display {
+            /* still show the countdown in fullscreen */
+        }
+    </style>
+</head>
+
+<body>
+    <div class="tab-bar" id="tabBar">
+        <button class="tab-btn" id="tabClock" role="tab" aria-selected="true" aria-controls="panelClock">
+            Clock
+        </button>
+        <button class="tab-btn" id="tabTimer" role="tab" aria-selected="false" aria-controls="panelTimer">
+            Timer
+        </button>
+    </div>
+
+    <div class="panels">
+        <!-- Clock panel -->
+        <div class="panel" id="panelClock" role="tabpanel">
+            <div class="clock-time" id="clockTime">
+                <span id="clockHM">00:00</span><span class="clock-seconds" id="clockS">00</span>
+            </div>
+            <div class="clock-date" id="clockDate"></div>
+            <div class="clock-controls">
+                <button class="pill-btn" id="btn24h">24h</button>
+                <button class="pill-btn" id="btn12h">12h</button>
+            </div>
+        </div>
+
+        <!-- Timer panel -->
+        <div class="panel" id="panelTimer" role="tabpanel" hidden>
+            <div class="timer-display" id="timerDisplay">
+                <span id="timerH">00</span><span class="timer-sep">:</span><span id="timerM">00</span><span class="timer-sep">:</span><span id="timerS">00</span>
+            </div>
+
+            <div class="timer-inputs" id="timerInputs">
+                <div class="timer-input-group">
+                    <label class="timer-input-label" for="inputH">Hours</label>
+                    <input class="timer-seg" id="inputH" type="number" min="0" max="99" value="0" placeholder="00">
+                </div>
+                <div class="timer-seg-sep">:</div>
+                <div class="timer-input-group">
+                    <label class="timer-input-label" for="inputM">Min</label>
+                    <input class="timer-seg" id="inputM" type="number" min="0" max="59" value="0" placeholder="00">
+                </div>
+                <div class="timer-seg-sep">:</div>
+                <div class="timer-input-group">
+                    <label class="timer-input-label" for="inputS">Sec</label>
+                    <input class="timer-seg" id="inputS" type="number" min="0" max="59" value="0" placeholder="00">
+                </div>
+            </div>
+
+            <div class="timer-controls" id="timerControls">
+                <button class="ctrl-btn start" id="timerStartBtn">Start</button>
+                <button class="ctrl-btn reset" id="timerResetBtn">Reset</button>
+            </div>
+
+            <div class="timer-progress" id="timerProgressWrap">
+                <div class="timer-progress-bar" id="timerProgressBar" style="width:100%"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ── Tab switching ─────────────────────────────────────────────────
+        const tabClock = document.getElementById('tabClock');
+        const tabTimer = document.getElementById('tabTimer');
+        const panelClock = document.getElementById('panelClock');
+        const panelTimer = document.getElementById('panelTimer');
+
+        function switchTab(to) {
+            const isClock = (to === 'clock');
+            tabClock.setAttribute('aria-selected', String(isClock));
+            tabTimer.setAttribute('aria-selected', String(!isClock));
+            panelClock.hidden = !isClock;
+            panelTimer.hidden = isClock;
+        }
+
+        tabClock.addEventListener('click', () => switchTab('clock'));
+        tabTimer.addEventListener('click', () => switchTab('timer'));
+
+        // ── Clock ─────────────────────────────────────────────────────────
+        const clockHM = document.getElementById('clockHM');
+        const clockS   = document.getElementById('clockS');
+        const clockDate = document.getElementById('clockDate');
+        const btn24h = document.getElementById('btn24h');
+        const btn12h = document.getElementById('btn12h');
+
+        let use24h = true;
+
+        function updateClock() {
+            const now = new Date();
+            if (use24h) {
+                const hh = String(now.getHours()).padStart(2, '0');
+                const mm = String(now.getMinutes()).padStart(2, '0');
+                clockHM.textContent = hh + ':' + mm;
+            } else {
+                let h = now.getHours();
+                const ampm = h >= 12 ? 'PM' : 'AM';
+                h = h % 12 || 12;
+                const mm = String(now.getMinutes()).padStart(2, '0');
+                clockHM.textContent = h + ':' + mm + ' ' + ampm;
+            }
+            clockS.textContent = String(now.getSeconds()).padStart(2, '0');
+
+            clockDate.textContent = now.toLocaleDateString(undefined, {
+                weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+            });
+        }
+
+        function set24h(v) {
+            use24h = v;
+            btn24h.classList.toggle('active', v);
+            btn12h.classList.toggle('active', !v);
+            updateClock();
+        }
+
+        btn24h.addEventListener('click', () => set24h(true));
+        btn12h.addEventListener('click', () => set24h(false));
+        set24h(true);
+
+        // Tick every second; align to the second boundary.
+        function scheduleClock() {
+            updateClock();
+            const ms = 1000 - (Date.now() % 1000);
+            setTimeout(scheduleClock, ms);
+        }
+        scheduleClock();
+
+        // ── Timer ─────────────────────────────────────────────────────────
+        const inputH = document.getElementById('inputH');
+        const inputM = document.getElementById('inputM');
+        const inputS = document.getElementById('inputS');
+        const timerH = document.getElementById('timerH');
+        const timerM = document.getElementById('timerM');
+        const timerS = document.getElementById('timerS');
+        const timerDisplay = document.getElementById('timerDisplay');
+        const timerInputs = document.getElementById('timerInputs');
+        const timerControls = document.getElementById('timerControls');
+        const timerStartBtn = document.getElementById('timerStartBtn');
+        const timerResetBtn = document.getElementById('timerResetBtn');
+        const timerProgressBar = document.getElementById('timerProgressBar');
+
+        let timerTotal = 0;    // total seconds set
+        let timerLeft  = 0;    // seconds remaining
+        let timerRunning = false;
+        let timerInterval = null;
+        let timerEndTime = null;
+
+        function clampInput(el, max) {
+            let v = parseInt(el.value, 10);
+            if (isNaN(v) || v < 0) v = 0;
+            if (v > max) v = max;
+            el.value = v;
+        }
+
+        function readInputs() {
+            clampInput(inputH, 99);
+            clampInput(inputM, 59);
+            clampInput(inputS, 59);
+            return (parseInt(inputH.value) || 0) * 3600
+                 + (parseInt(inputM.value) || 0) * 60
+                 + (parseInt(inputS.value) || 0);
+        }
+
+        function renderTimerDisplay(secs) {
+            const h = Math.floor(secs / 3600);
+            const m = Math.floor((secs % 3600) / 60);
+            const s = secs % 60;
+            timerH.textContent = String(h).padStart(2, '0');
+            timerM.textContent = String(m).padStart(2, '0');
+            timerS.textContent = String(s).padStart(2, '0');
+
+            const pct = timerTotal > 0 ? (secs / timerTotal) * 100 : 100;
+            timerProgressBar.style.width = pct + '%';
+        }
+
+        function setTimerState(running) {
+            timerRunning = running;
+            timerInputs.hidden = running;
+            timerStartBtn.textContent = running ? 'Pause' : (timerLeft > 0 && timerLeft < timerTotal ? 'Resume' : 'Start');
+            timerStartBtn.className = 'ctrl-btn ' + (running ? 'pause' : 'start');
+        }
+
+        function stopTick() {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+
+        function tick() {
+            if (!timerEndTime) return;
+            const left = Math.max(0, Math.round((timerEndTime - Date.now()) / 1000));
+            timerLeft = left;
+            renderTimerDisplay(left);
+            if (left === 0) {
+                stopTick();
+                timerRunning = false;
+                timerDisplay.classList.add('finished');
+                timerStartBtn.textContent = 'Start';
+                timerStartBtn.className = 'ctrl-btn start';
+                timerInputs.hidden = false;
+                // notify activity so the exit button flashes
+                if (window.parent !== window) {
+                    window.parent.postMessage({ type: 'smart-display:activity' }, location.origin);
+                }
+            }
+        }
+
+        timerStartBtn.addEventListener('click', () => {
+            if (timerRunning) {
+                // Pause
+                stopTick();
+                setTimerState(false);
+                timerLeft = Math.max(0, Math.round((timerEndTime - Date.now()) / 1000));
+                timerEndTime = null;
+            } else {
+                // Start or Resume
+                if (timerLeft === 0 || timerLeft === timerTotal) {
+                    // Fresh start
+                    const total = readInputs();
+                    if (total <= 0) return;
+                    timerTotal = total;
+                    timerLeft = total;
+                }
+                timerDisplay.classList.remove('finished');
+                timerEndTime = Date.now() + timerLeft * 1000;
+                setTimerState(true);
+                tick();
+                timerInterval = setInterval(tick, 250);
+            }
+        });
+
+        timerResetBtn.addEventListener('click', () => {
+            stopTick();
+            timerRunning = false;
+            timerEndTime = null;
+            timerLeft = 0;
+            timerTotal = 0;
+            timerDisplay.classList.remove('finished');
+            renderTimerDisplay(0);
+            timerProgressBar.style.width = '100%';
+            timerInputs.hidden = false;
+            timerStartBtn.textContent = 'Start';
+            timerStartBtn.className = 'ctrl-btn start';
+            inputH.value = 0;
+            inputM.value = 0;
+            inputS.value = 0;
+        });
+
+        // Live preview while editing inputs
+        for (const el of [inputH, inputM, inputS]) {
+            el.addEventListener('input', () => {
+                const secs = readInputs();
+                renderTimerDisplay(secs);
+            });
+            // Select all on focus for quick re-entry
+            el.addEventListener('focus', () => el.select());
+        }
+
+        renderTimerDisplay(0);
+
+        // ── Smart Display shell integration ───────────────────────────────
+        window.addEventListener('message', e => {
+            if (e.origin !== location.origin) return;
+            if (e.data?.type === 'smart-display:mode') {
+                document.body.classList.toggle('display-mode', !!e.data.display);
+            }
+        });
+
+        for (const ev of ['pointerdown', 'pointermove']) {
+            document.addEventListener(ev, () => {
+                if (window.parent !== window && document.body.classList.contains('display-mode')) {
+                    window.parent.postMessage({ type: 'smart-display:activity' }, location.origin);
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>
