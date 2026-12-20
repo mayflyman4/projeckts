@@ -620,6 +620,30 @@
             transition: color 0.2s;
         }
         .wc-tag-remove:hover { color: #f87171; }
+
+        /* ── Google Photos input ──────────────────────────────────────── */
+        .gp-row { display: flex; gap: 8px; }
+        .gp-input {
+            flex: 1;
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 10px;
+            color: #eef2ff; font: inherit; font-size: 13px;
+            padding: 9px 12px; outline: none;
+        }
+        .gp-input::placeholder { color: rgba(255,255,255,0.3); }
+        .gp-input:focus { border-color: rgba(255,255,255,0.3); }
+        .gp-load-btn {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.14);
+            border-radius: 10px;
+            color: #eef2ff; font: inherit; font-size: 13px; font-weight: 600;
+            padding: 9px 14px; cursor: pointer; white-space: nowrap;
+            transition: background 0.2s;
+        }
+        .gp-load-btn:hover:not(:disabled) { background: rgba(255,255,255,0.18); }
+        .gp-load-btn:disabled { opacity: 0.4; cursor: default; }
+        .gp-status { font-size: 12px; margin-top: 5px; min-height: 16px; color: var(--dim); }
         body.display-mode .timer-display { font-size: clamp(40px, 5vw, 100px); }
         body.display-mode .ctrl-btn { padding: 10px 18px; font-size: 14px; }
         body.display-mode .timer-controls { margin-top: 10px; }
@@ -856,6 +880,16 @@
                 </div>
 
                 <button class="danger-btn" id="clearPhotosBtn">✕ Clear Photos</button>
+
+                <div class="s-desc" style="margin-top:10px">
+                    <strong>Google Photos album</strong> — paste a shared album link.
+                    The album must be set to <em>"Anyone with the link"</em> in Google Photos.
+                </div>
+                <div class="gp-row">
+                    <input class="gp-input" id="gpInput" placeholder="https://photos.app.goo.gl/…" autocomplete="off">
+                    <button class="gp-load-btn" id="gpLoadBtn">Load</button>
+                </div>
+                <div class="gp-status" id="gpStatus"></div>
             </div>
 
             <!-- Weather -->
@@ -1275,20 +1309,36 @@
             intervalRow.appendChild(btn);
         }
 
+        // GP URLs are stored as strings in localStorage (no re-fetch needed unless expired)
+        let gpPhotoUrls = store.get('ct.gp_urls', []);
+        const GP_KEY    = 'ct.gp_urls';
+        const GP_PROXY  = 'https://api.allorigins.win/raw?url=';
+
+        function allPhotos() { return [...photos, ...gpPhotoUrls]; }
+
         function updatePhotoStatus() {
-            if (!photos.length) { photoStatus.textContent='No photos selected'; photoStatus.classList.remove('has-photos'); }
-            else { photoStatus.textContent=`✓ ${photos.length} photo${photos.length>1?'s':''} loaded`; photoStatus.classList.add('has-photos'); }
+            const all = allPhotos();
+            if (!all.length) { photoStatus.textContent='No photos selected'; photoStatus.classList.remove('has-photos'); return; }
+            const parts = [];
+            if (photos.length)    parts.push(`${photos.length} local`);
+            if (gpPhotoUrls.length) parts.push(`${gpPhotoUrls.length} from Google Photos`);
+            photoStatus.textContent = `✓ ${parts.join(' · ')}`;
+            photoStatus.classList.add('has-photos');
         }
         function applyPhoto() {
-            if (!photos.length) { document.body.style.backgroundImage=''; return; }
+            const all = allPhotos();
+            if (!all.length) { document.body.style.backgroundImage=''; return; }
+            const url = all[photoIdx % all.length];
             const dim = store.get('ct.dim', 50) / 100;
-            document.body.style.backgroundImage=`linear-gradient(rgba(0,0,0,${dim}),rgba(0,0,0,${dim})),url('${photos[photoIdx]}')`;
+            document.body.style.backgroundImage=`linear-gradient(rgba(0,0,0,${dim}),rgba(0,0,0,${dim})),url('${url}')`;
             document.body.style.backgroundSize='cover,cover';
             document.body.style.backgroundPosition='center,center';
         }
         function startPhotoRotation() {
             clearInterval(photoRotateTimer); photoRotateTimer=null;
-            if (photos.length>1) photoRotateTimer=setInterval(()=>{ photoIdx=(photoIdx+1)%photos.length; applyPhoto(); }, photoIntervalMs);
+            if (allPhotos().length>1) photoRotateTimer=setInterval(()=>{
+                photoIdx=(photoIdx+1)%allPhotos().length; applyPhoto();
+            }, photoIntervalMs);
         }
         function handleFiles(files) {
             const imgs=Array.from(files).filter(f=>f.type.startsWith('image/'));
@@ -1296,22 +1346,94 @@
             photos.forEach(u=>URL.revokeObjectURL(u));
             photos=imgs.map(f=>URL.createObjectURL(f));
             photoIdx=0; applyPhoto(); startPhotoRotation(); updatePhotoStatus();
-            idbSave(imgs).catch(()=>{}); // persist across refresh
+            idbSave(imgs).catch(()=>{});
         }
         document.getElementById('photoFileInput').addEventListener('change',e=>handleFiles(e.target.files));
         document.getElementById('photoFolderInput').addEventListener('change',e=>handleFiles(e.target.files));
         document.getElementById('clearPhotosBtn').addEventListener('click',()=>{
             photos.forEach(u=>URL.revokeObjectURL(u));
-            photos=[]; photoIdx=0; clearInterval(photoRotateTimer); photoRotateTimer=null;
+            photos=[]; gpPhotoUrls=[]; photoIdx=0;
+            clearInterval(photoRotateTimer); photoRotateTimer=null;
             document.body.style.backgroundImage='';
             document.getElementById('photoFileInput').value='';
             document.getElementById('photoFolderInput').value='';
+            document.getElementById('gpStatus').textContent='';
+            document.getElementById('gpInput').value='';
+            store.set(GP_KEY, []);
             updatePhotoStatus();
             idbClear().catch(()=>{});
         });
         updatePhotoStatus();
 
-        // Restore photos saved in a previous session
+        // ── Google Photos album loader ─────────────────────────────────────
+        const gpInput   = document.getElementById('gpInput');
+        const gpLoadBtn = document.getElementById('gpLoadBtn');
+        const gpStatusEl= document.getElementById('gpStatus');
+
+        async function fetchGPAlbum(albumUrl) {
+            gpLoadBtn.disabled = true;
+            gpStatusEl.style.color = 'var(--dim)';
+            gpStatusEl.textContent = '⏳ Fetching album…';
+            try {
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), 20000);
+                const res = await fetch(GP_PROXY + encodeURIComponent(albumUrl), { signal: controller.signal });
+                clearTimeout(timer);
+                if (!res.ok) throw new Error(`Server returned ${res.status}`);
+                const html = await res.text();
+
+                // Extract lh3.googleusercontent.com photo URLs from embedded JSON
+                const raw = [...html.matchAll(/https?:\/\/lh3\.googleusercontent\.com\/[^"'\s\]\\>]+/g)]
+                    .map(m => m[0]);
+                const seen = new Set();
+                const urls = [];
+                for (const u of raw) {
+                    const base = u.split('=')[0];
+                    // /pw/ = personal photos, /a/ = album art — keep both; skip tiny avatars
+                    if (!seen.has(base) && base.length > 60) {
+                        seen.add(base);
+                        urls.push(base + '=w1920-h1080');
+                    }
+                }
+
+                if (!urls.length) {
+                    gpStatusEl.style.color = '#fbbf24';
+                    gpStatusEl.textContent = '⚠️ No photos found — make sure the album is shared with "Anyone with the link".';
+                    return;
+                }
+
+                gpPhotoUrls = urls;
+                store.set(GP_KEY, urls);
+                photoIdx = 0;
+                applyPhoto(); startPhotoRotation(); updatePhotoStatus();
+                gpStatusEl.style.color = '#4ade80';
+                gpStatusEl.textContent = `✓ ${urls.length} photos loaded`;
+            } catch (e) {
+                gpStatusEl.style.color = '#f87171';
+                gpStatusEl.textContent = e.name === 'AbortError'
+                    ? '✗ Timed out — the album may be too large or your connection is slow.'
+                    : `✗ Could not load album: ${e.message}`;
+            } finally {
+                gpLoadBtn.disabled = false;
+            }
+        }
+
+        gpLoadBtn.addEventListener('click', () => {
+            const url = gpInput.value.trim();
+            if (!url) return;
+            if (!url.includes('photos.app.goo.gl') && !url.includes('photos.google.com')) {
+                gpStatusEl.style.color = '#f87171';
+                gpStatusEl.textContent = '✗ Paste a Google Photos link (photos.app.goo.gl or photos.google.com).';
+                return;
+            }
+            fetchGPAlbum(url);
+        });
+        gpInput.addEventListener('keydown', e => { if (e.key === 'Enter') gpLoadBtn.click(); });
+
+        // Restore GP photos on page load (URLs already in localStorage)
+        if (gpPhotoUrls.length) { applyPhoto(); startPhotoRotation(); updatePhotoStatus(); }
+
+        // Restore local photos from IDB (GP URLs already restored above from localStorage)
         idbLoad().then(records => {
             if (!records.length) return;
             photos = records.map(r => URL.createObjectURL(r.blob));
