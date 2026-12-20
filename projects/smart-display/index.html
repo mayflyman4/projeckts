@@ -7,6 +7,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.json">
     <title>Smart Display</title>
     <style>
         :root {
@@ -227,6 +228,30 @@
 
         body.display-mode #cornerClock.visible { display: flex; }
 
+        /* ── iOS Add-to-Home-Screen hint ────────────────────────────────── */
+        #iosHint {
+            position: absolute;
+            bottom: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 20;
+            padding: 12px 18px;
+            border-radius: 14px;
+            background: rgba(20,20,40,0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.15);
+            color: #eef2ff;
+            font-size: 14px;
+            line-height: 1.5;
+            text-align: center;
+            white-space: nowrap;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+        #iosHint.shown { opacity: 1; }
+
         /* Exit control, only visible in display mode */
         #exitBtn {
             position: absolute;
@@ -443,6 +468,7 @@
                 <div class="empty" id="emptyState">Choose an app from the list.</div>
                 <iframe id="appFrame" title="App" allow="fullscreen; screen-wake-lock" hidden></iframe>
                 <button id="exitBtn" type="button">Exit fullscreen</button>
+                <div id="iosHint">Open in <strong>Safari</strong> → Share → <strong>Add to Home Screen</strong> for true fullscreen on iPad/iPhone</div>
                 <div id="cornerClock" aria-hidden="true">
                     <span id="ccTime">00:00</span><span class="cc-s" id="ccSec">00</span>
                 </div>
@@ -558,6 +584,15 @@
             }
         }
 
+        const iosHint    = document.getElementById('iosHint');
+        let   iosHintTimer = null;
+
+        function showIosHint() {
+            iosHint.classList.add('shown');
+            clearTimeout(iosHintTimer);
+            iosHintTimer = setTimeout(() => iosHint.classList.remove('shown'), 6000);
+        }
+
         async function enterFullscreen() {
             if (!currentApp) return;
             const req = stage.requestFullscreen || stage.webkitRequestFullscreen;
@@ -572,6 +607,9 @@
                 }
             }
             setDisplayMode(true, true);
+            // Native fullscreen unavailable — likely iOS; show Add-to-Home-Screen hint
+            const isIos = /ipad|iphone|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            if (isIos) showIosHint();
         }
 
         function exitFullscreen() {
