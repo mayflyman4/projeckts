@@ -459,13 +459,12 @@
             justify-content: center;
             flex: 6;        /* 60% when weather visible */
             padding: 32px 24px;
-            border-right: 1px solid rgba(255,255,255,0.08);
             background: linear-gradient(to right,
                 rgba(0,0,0,0.3) 0%,
                 rgba(0,0,0,0.0) 70%);
         }
         body.display-mode .clock-main {
-            padding: 3vh 2vw;
+            padding: max(env(safe-area-inset-top), 3vh) 2vw 3vh;
         }
 
         /* ── fs-weather: RIGHT 40% pane ───────────────────────────────── */
@@ -476,12 +475,14 @@
             justify-content: center;
             gap: 10px;
             padding: 3vh 3vw;
-            border-left: 1px solid rgba(255,255,255,0.08);
             overflow: hidden;
             background: linear-gradient(to left,
                 rgba(0,0,0,0.55) 0%,
                 rgba(0,0,0,0.3) 70%,
                 rgba(0,0,0,0.05) 100%);
+        }
+        body.display-mode .fs-weather {
+            padding-top: max(env(safe-area-inset-top), 3vh);
         }
         /* Hide when no location set */
         .fs-weather.wx-empty { display: none; }
