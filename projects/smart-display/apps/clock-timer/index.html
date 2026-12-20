@@ -61,8 +61,8 @@
 
         .gear-btn {
             margin-left: auto;
-            padding: 7px 10px;
-            font-size: 18px;
+            padding: 8px 12px;
+            font-size: 22px;
             line-height: 1;
             background: none;
             border: none;
@@ -150,6 +150,12 @@
         }
 
         /* ── Clock panel ──────────────────────────────────────────────── */
+        #panelClock {
+            background: radial-gradient(ellipse 85% 70% at 50% 48%,
+                rgba(165,140,255,0.05) 0%,
+                rgba(0,0,0,0.3) 100%);
+        }
+
         .clock-time {
             font-size: clamp(72px, 18vw, 180px);
             font-weight: 800;
@@ -159,20 +165,32 @@
             color: var(--num-color);
             opacity: var(--num-opacity);
             transition: color 1.2s ease, opacity 0.3s;
+            text-shadow:
+                0 0 60px var(--num-glow, rgba(255,255,255,0.1)),
+                0 0 140px var(--num-glow, rgba(255,255,255,0.05));
         }
+
+        .clock-colon {
+            display: inline-block;
+            transition: opacity 0.2s ease;
+        }
+        .clock-colon.dim { opacity: 0.15; }
+
         .clock-seconds {
             font-size: 0.45em;
             font-weight: 600;
             color: var(--accent);
             vertical-align: super;
-            margin-left: 4px;
+            margin-left: 6px;
+            opacity: 0.85;
         }
         .clock-date {
-            margin-top: 16px;
-            font-size: clamp(18px, 3.5vw, 32px);
+            margin-top: 20px;
+            font-size: clamp(15px, 3vw, 26px);
             font-weight: 500;
             color: var(--dim);
-            letter-spacing: 0.02em;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
             text-align: center;
             opacity: var(--num-opacity);
             transition: opacity 0.3s;
@@ -220,13 +238,8 @@
             color: var(--num-color);
             opacity: var(--num-opacity);
             transition: color 1.2s ease, opacity 0.3s;
+            text-shadow: 0 0 50px var(--num-glow, rgba(255,255,255,0.1));
         }
-        .timer-display.finished {
-            color: #ff8f8f !important;
-            animation: pulse 0.7s ease-in-out infinite alternate;
-        }
-
-        @keyframes pulse { from { opacity: 1; } to { opacity: 0.4; } }
         .timer-sep { color: var(--accent); opacity: 0.7; }
 
         .timer-inputs { display: flex; align-items: center; gap: 4px; margin-top: 16px; }
@@ -353,12 +366,13 @@
         /* Swatches */
         .swatch-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
         .swatch {
-            width: 28px; height: 28px; border-radius: 50%;
+            width: 32px; height: 32px; border-radius: 50%;
             border: 2px solid transparent; cursor: pointer;
             transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+            flex-shrink: 0;
         }
-        .swatch:hover { transform: scale(1.2); }
-        .swatch.active { border-color: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,0.18); transform: scale(1.12); }
+        .swatch:hover { transform: scale(1.18); }
+        .swatch.active { border-color: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,0.22); transform: scale(1.12); }
 
         /* Photo section */
         .photo-actions { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -522,7 +536,7 @@
         <!-- Clock -->
         <div class="panel" id="panelClock" role="tabpanel">
             <div class="clock-time">
-                <span id="clockHM">00:00</span><span class="clock-seconds" id="clockS">00</span>
+                <span id="clockH">00</span><span class="clock-colon" id="clockColon">:</span><span id="clockMins">00</span><span class="clock-seconds" id="clockS">00</span>
             </div>
             <div class="clock-date" id="clockDate"></div>
             <div class="clock-controls">
@@ -680,24 +694,29 @@
         tabTimer.addEventListener('click', () => switchTab('timer'));
 
         // ── Clock ──────────────────────────────────────────────────────────
-        const clockHM   = document.getElementById('clockHM');
-        const clockS    = document.getElementById('clockS');
-        const clockDate = document.getElementById('clockDate');
-        const btn24h    = document.getElementById('btn24h');
-        const btn12h    = document.getElementById('btn12h');
+        const clockH     = document.getElementById('clockH');
+        const clockMins  = document.getElementById('clockMins');
+        const clockColon = document.getElementById('clockColon');
+        const clockS     = document.getElementById('clockS');
+        const clockDate  = document.getElementById('clockDate');
+        const btn24h     = document.getElementById('btn24h');
+        const btn12h     = document.getElementById('btn12h');
         let use24h = store.get('ct.24h', true);
 
         function updateClock() {
             const now = new Date();
             if (use24h) {
-                clockHM.textContent = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+                clockH.textContent    = String(now.getHours()).padStart(2,'0');
+                clockMins.textContent = String(now.getMinutes()).padStart(2,'0');
             } else {
                 let h = now.getHours();
                 const ap = h >= 12 ? 'PM' : 'AM';
                 h = h % 12 || 12;
-                clockHM.textContent = h + ':' + String(now.getMinutes()).padStart(2,'0') + ' ' + ap;
+                clockH.textContent    = String(h);
+                clockMins.textContent = String(now.getMinutes()).padStart(2,'0') + ' ' + ap;
             }
             clockS.textContent = String(now.getSeconds()).padStart(2,'0');
+            clockColon.classList.toggle('dim', now.getSeconds() % 2 === 1);
             clockDate.textContent = now.toLocaleDateString(undefined, { weekday:'long', year:'numeric', month:'long', day:'numeric' });
         }
 
@@ -880,10 +899,14 @@
             {id:'violet', dot:'#7c3aed',bg:'#1e0038',label:'Violet' },
             {id:'indigo', dot:'#4f46e5',bg:'#0d0d3a',label:'Indigo' },
             {id:'blue',   dot:'#2563eb',bg:'#001633',label:'Blue'   },
+            {id:'teal',   dot:'#0d9488',bg:'#001a18',label:'Teal'   },
             {id:'green',  dot:'#16a34a',bg:'#002814',label:'Green'  },
             {id:'yellow', dot:'#ca8a04',bg:'#1f1800',label:'Yellow' },
             {id:'orange', dot:'#ea580c',bg:'#1f0e00',label:'Orange' },
             {id:'red',    dot:'#dc2626',bg:'#1f0000',label:'Red'    },
+            {id:'rose',   dot:'#e11d48',bg:'#200008',label:'Rose'   },
+            {id:'pink',   dot:'#9d174d',bg:'#1e0018',label:'Pink'   },
+            {id:'slate',  dot:'#334155',bg:'#0a0c14',label:'Slate'  },
         ];
         let activeBg = store.get('ct.bgTheme','default');
         function applyBg(id) {
@@ -908,17 +931,22 @@
             {id:'white', dot:'#ffffff',color:'#ffffff',label:'White'     },
             {id:'violet',dot:'#a78bfa',color:'#a78bfa',label:'Violet'    },
             {id:'blue',  dot:'#60a5fa',color:'#60a5fa',label:'Blue'      },
+            {id:'cyan',  dot:'#22d3ee',color:'#22d3ee',label:'Cyan'      },
             {id:'green', dot:'#4ade80',color:'#4ade80',label:'Green'     },
             {id:'yellow',dot:'#fbbf24',color:'#fbbf24',label:'Yellow'    },
             {id:'orange',dot:'#fb923c',color:'#fb923c',label:'Orange'    },
             {id:'red',   dot:'#f87171',color:'#f87171',label:'Red'       },
+            {id:'pink',  dot:'#f472b6',color:'#f472b6',label:'Pink'      },
             {id:'multi', dot:null,     color:null,     label:'Multicolor'},
         ];
-        const MULTI_CYCLE = ['#a78bfa','#60a5fa','#4ade80','#fbbf24','#fb923c','#f87171','#e879f9'];
+        const MULTI_CYCLE = ['#a78bfa','#60a5fa','#22d3ee','#4ade80','#fbbf24','#fb923c','#f87171','#f472b6'];
         let activeNum = store.get('ct.numColor','white');
         let multiIdx = 0, multiTimer = null;
 
-        function setNumCss(color) { document.documentElement.style.setProperty('--num-color', color); }
+        function setNumCss(color) {
+            document.documentElement.style.setProperty('--num-color', color);
+            document.documentElement.style.setProperty('--num-glow', color + '33');
+        }
         function applyNum(id) {
             clearInterval(multiTimer); multiTimer = null;
             const c = NUM_COLORS.find(c=>c.id===id)||NUM_COLORS[0];
@@ -937,13 +965,54 @@
             sw.className='swatch num-sw'+(c.id===activeNum?' active':'');
             sw.dataset.id=c.id;
             sw.style.background = c.id==='multi'
-                ? 'linear-gradient(135deg,#a78bfa,#60a5fa,#4ade80,#fbbf24,#f87171,#e879f9)'
+                ? 'linear-gradient(135deg,#a78bfa,#60a5fa,#22d3ee,#4ade80,#fbbf24,#fb923c,#f87171,#f472b6)'
                 : c.dot;
             sw.title=c.label; sw.setAttribute('aria-label',c.label+' number color');
             sw.addEventListener('click',()=>applyNum(c.id));
             numSwatches.appendChild(sw);
         }
         applyNum(activeNum);
+
+        // ── IndexedDB photo store (survives page refresh) ──────────────────
+        let idb = null;
+        const IDB_NAME = 'ct-photos', IDB_STORE = 'photos';
+
+        function openIDB() {
+            if (idb) return Promise.resolve(idb);
+            return new Promise((res, rej) => {
+                const req = indexedDB.open(IDB_NAME, 1);
+                req.onupgradeneeded = e => {
+                    if (!e.target.result.objectStoreNames.contains(IDB_STORE))
+                        e.target.result.createObjectStore(IDB_STORE, {keyPath:'id'});
+                };
+                req.onsuccess = e => { idb = e.target.result; res(idb); };
+                req.onerror   = () => rej(req.error);
+            });
+        }
+        function idbSave(files) {
+            return openIDB().then(db => new Promise((res, rej) => {
+                const tx = db.transaction(IDB_STORE, 'readwrite');
+                const st = tx.objectStore(IDB_STORE);
+                st.clear();
+                files.forEach((f,i) => st.put({id:i, blob:f}));
+                tx.oncomplete = res; tx.onerror = () => rej(tx.error);
+            }));
+        }
+        function idbLoad() {
+            return openIDB().then(db => new Promise((res, rej) => {
+                const tx = db.transaction(IDB_STORE, 'readonly');
+                const req = tx.objectStore(IDB_STORE).getAll();
+                req.onsuccess = () => res(req.result.sort((a,b) => a.id - b.id));
+                req.onerror   = () => rej(req.error);
+            }));
+        }
+        function idbClear() {
+            return openIDB().then(db => new Promise((res, rej) => {
+                const tx = db.transaction(IDB_STORE, 'readwrite');
+                tx.objectStore(IDB_STORE).clear();
+                tx.oncomplete = res; tx.onerror = () => rej(tx.error);
+            }));
+        }
 
         // ── Background photos ──────────────────────────────────────────────
         let photos=[], photoIdx=0, photoRotateTimer=null;
@@ -992,6 +1061,7 @@
             photos.forEach(u=>URL.revokeObjectURL(u));
             photos=imgs.map(f=>URL.createObjectURL(f));
             photoIdx=0; applyPhoto(); startPhotoRotation(); updatePhotoStatus();
+            idbSave(imgs).catch(()=>{}); // persist across refresh
         }
         document.getElementById('photoFileInput').addEventListener('change',e=>handleFiles(e.target.files));
         document.getElementById('photoFolderInput').addEventListener('change',e=>handleFiles(e.target.files));
@@ -1002,8 +1072,16 @@
             document.getElementById('photoFileInput').value='';
             document.getElementById('photoFolderInput').value='';
             updatePhotoStatus();
+            idbClear().catch(()=>{});
         });
         updatePhotoStatus();
+
+        // Restore photos saved in a previous session
+        idbLoad().then(records => {
+            if (!records.length) return;
+            photos = records.map(r => URL.createObjectURL(r.blob));
+            photoIdx = 0; applyPhoto(); startPhotoRotation(); updatePhotoStatus();
+        }).catch(()=>{});
 
         // Text opacity
         const savedOpacity = store.get('ct.opacity',0);
