@@ -12,6 +12,8 @@
             --accent: #a58cff;
             --accent2: #7ee2a8;
             --dim: #9aa0c6;
+            --num-color: #ffffff;
+            --num-opacity: 1;
         }
 
         * { box-sizing: border-box; }
@@ -22,14 +24,18 @@
             font-family: Inter, Arial, sans-serif;
             display: flex;
             flex-direction: column;
-            background: #0d0f21;
+            background-color: #0d0f21;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
             overflow: hidden;
-            transition: background 0.5s ease;
+            transition: background-color 0.5s ease;
         }
 
-        /* ── Tab bar ─────────────────────────────────────────────────────── */
+        /* ── Normal tab bar ───────────────────────────────────────────── */
         .tab-bar {
             display: flex;
+            align-items: center;
             gap: 4px;
             padding: 14px 20px 0;
             border-bottom: 1px solid rgba(255,255,255,0.08);
@@ -50,11 +56,87 @@
             cursor: pointer;
             transition: color 0.2s, border-color 0.2s;
         }
-
         .tab-btn[aria-selected="true"] { color: #f6f7ff; border-bottom-color: var(--accent); }
         .tab-btn:hover:not([aria-selected="true"]) { color: #d7dbf5; }
 
-        /* ── Panels ──────────────────────────────────────────────────────── */
+        .gear-btn {
+            margin-left: auto;
+            padding: 7px 10px;
+            font-size: 18px;
+            line-height: 1;
+            background: none;
+            border: none;
+            color: var(--dim);
+            cursor: pointer;
+            border-radius: 8px;
+            transition: color 0.2s, background 0.2s;
+        }
+        .gear-btn:hover { color: #f6f7ff; background: rgba(255,255,255,0.08); }
+
+        /* ── Fullscreen overlay tab bar (auto-hides) ──────────────────── */
+        .fs-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            padding: 10px 20px;
+            z-index: 50;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            flex-direction: row;
+            align-items: center;
+            gap: 10px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s;
+        }
+        body.display-mode .fs-overlay { display: flex; }
+        body.display-mode .fs-overlay.shown { opacity: 1; pointer-events: auto; }
+
+        .fs-label {
+            padding: 7px 16px;
+            font-size: 14px;
+            font-weight: 700;
+            color: #f6f7ff;
+            background: rgba(165,140,255,0.3);
+            border: 1px solid rgba(165,140,255,0.5);
+            border-radius: 999px;
+        }
+
+        .fs-toggle-btn {
+            padding: 7px 16px;
+            font: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--dim);
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 999px;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s, border-color 0.2s;
+        }
+        .fs-toggle-btn.active {
+            color: #f6f7ff;
+            background: rgba(165,140,255,0.3);
+            border-color: rgba(165,140,255,0.5);
+        }
+
+        .fs-gear-btn {
+            margin-left: auto;
+            padding: 7px 14px;
+            font: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--dim);
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 999px;
+            cursor: pointer;
+            transition: color 0.2s, background 0.2s;
+        }
+        .fs-gear-btn:hover { color: #f6f7ff; }
+
+        /* ── Panels ───────────────────────────────────────────────────── */
         .panels { flex: 1; min-height: 0; position: relative; }
 
         .panel {
@@ -67,17 +149,17 @@
             padding: 32px 24px;
         }
 
-        /* ── Clock panel ─────────────────────────────────────────────────── */
+        /* ── Clock panel ──────────────────────────────────────────────── */
         .clock-time {
             font-size: clamp(72px, 18vw, 180px);
             font-weight: 800;
             letter-spacing: -0.04em;
             font-variant-numeric: tabular-nums;
             line-height: 1;
-            color: #fff;
-            text-shadow: 0 0 60px rgba(165,140,255,0.4);
+            color: var(--num-color);
+            opacity: var(--num-opacity);
+            transition: color 1.2s ease, opacity 0.3s;
         }
-
         .clock-seconds {
             font-size: 0.45em;
             font-weight: 600;
@@ -85,7 +167,6 @@
             vertical-align: super;
             margin-left: 4px;
         }
-
         .clock-date {
             margin-top: 16px;
             font-size: clamp(18px, 3.5vw, 32px);
@@ -93,15 +174,14 @@
             color: var(--dim);
             letter-spacing: 0.02em;
             text-align: center;
+            opacity: var(--num-opacity);
+            transition: opacity 0.3s;
         }
-
         .clock-controls { margin-top: 32px; display: flex; gap: 10px; }
 
         .pill-btn {
             padding: 8px 18px;
-            font: inherit;
-            font-size: 14px;
-            font-weight: 600;
+            font: inherit; font-size: 14px; font-weight: 600;
             color: var(--dim);
             background: rgba(255,255,255,0.07);
             border: 1px solid rgba(255,255,255,0.1);
@@ -109,14 +189,13 @@
             cursor: pointer;
             transition: background 0.2s, color 0.2s;
         }
-
         .pill-btn:hover, .pill-btn.active {
             background: rgba(165,140,255,0.2);
             color: #f6f7ff;
             border-color: rgba(165,140,255,0.5);
         }
 
-        /* ── Timer panel ─────────────────────────────────────────────────── */
+        /* ── Timer panel ──────────────────────────────────────────────── */
         #panelTimer {
             flex-direction: row;
             align-items: stretch;
@@ -126,12 +205,9 @@
         }
 
         .timer-content {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            flex: 1;
-            min-width: 0;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            flex: 1; min-width: 0;
             padding-right: 20px;
         }
 
@@ -141,74 +217,42 @@
             letter-spacing: -0.04em;
             font-variant-numeric: tabular-nums;
             line-height: 1;
-            color: #fff;
-            transition: color 0.4s;
+            color: var(--num-color);
+            opacity: var(--num-opacity);
+            transition: color 1.2s ease, opacity 0.3s;
         }
-
         .timer-display.finished {
-            color: #ff8f8f;
+            color: #ff8f8f !important;
             animation: pulse 0.7s ease-in-out infinite alternate;
         }
 
         @keyframes pulse { from { opacity: 1; } to { opacity: 0.4; } }
-
         .timer-sep { color: var(--accent); opacity: 0.7; }
 
-        .timer-inputs {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            margin-top: 16px;
-        }
-
+        .timer-inputs { display: flex; align-items: center; gap: 4px; margin-top: 16px; }
         .timer-input-group { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-
         .timer-input-label {
-            font-size: 11px;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            color: var(--dim);
+            font-size: 11px; font-weight: 600;
+            text-transform: uppercase; letter-spacing: 0.08em; color: var(--dim);
         }
-
         .timer-seg {
-            width: 76px;
-            padding: 10px 0;
-            font: inherit;
-            font-size: 26px;
-            font-weight: 700;
-            font-variant-numeric: tabular-nums;
-            color: #f6f7ff;
+            width: 76px; padding: 10px 0;
+            font: inherit; font-size: 26px; font-weight: 700;
+            font-variant-numeric: tabular-nums; color: #f6f7ff;
             background: rgba(255,255,255,0.07);
             border: 1px solid rgba(255,255,255,0.12);
-            border-radius: 10px;
-            text-align: center;
-            -webkit-appearance: none;
-            appearance: none;
+            border-radius: 10px; text-align: center;
+            -webkit-appearance: none; appearance: none;
         }
-
-        .timer-seg:focus {
-            outline: none;
-            border-color: var(--accent);
-            background: rgba(165,140,255,0.1);
-        }
-
+        .timer-seg:focus { outline: none; border-color: var(--accent); background: rgba(165,140,255,0.1); }
         .timer-seg-sep { font-size: 26px; font-weight: 700; color: var(--dim); padding-bottom: 20px; }
 
         .timer-controls { margin-top: 20px; display: flex; gap: 12px; align-items: center; }
-
         .ctrl-btn {
-            padding: 13px 28px;
-            font: inherit;
-            font-size: 16px;
-            font-weight: 700;
-            color: #fff;
-            border: none;
-            border-radius: 14px;
-            cursor: pointer;
+            padding: 13px 28px; font: inherit; font-size: 16px; font-weight: 700;
+            color: #fff; border: none; border-radius: 14px; cursor: pointer;
             transition: transform 0.15s, box-shadow 0.15s;
         }
-
         .ctrl-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.3); }
         .ctrl-btn:active { transform: translateY(0); }
         .ctrl-btn.start { background: linear-gradient(135deg, #667eea, #764ba2); }
@@ -216,224 +260,237 @@
         .ctrl-btn.reset { background: rgba(255,255,255,0.1); color: var(--dim); border: 1px solid rgba(255,255,255,0.1); }
 
         .timer-progress {
-            width: min(360px, 80%);
-            height: 4px;
-            background: rgba(255,255,255,0.1);
-            border-radius: 999px;
-            margin-top: 20px;
-            overflow: hidden;
+            width: min(360px, 80%); height: 4px;
+            background: rgba(255,255,255,0.1); border-radius: 999px;
+            margin-top: 20px; overflow: hidden;
         }
-
         .timer-progress-bar {
             height: 100%;
             background: linear-gradient(90deg, var(--accent), var(--accent2));
-            border-radius: 999px;
-            transition: width 0.5s linear;
+            border-radius: 999px; transition: width 0.5s linear;
         }
 
-        /* ── VIBGYOR color swatches ───────────────────────────────────────── */
-        .color-swatches {
-            margin-top: 20px;
-            display: flex;
-            gap: 8px;
-            align-items: center;
-            flex-wrap: wrap;
-            justify-content: center;
-        }
-
-        .swatch-label {
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--dim);
-            margin-right: 2px;
-        }
-
-        .swatch {
-            width: 22px;
-            height: 22px;
-            border-radius: 50%;
-            border: 2px solid transparent;
-            cursor: pointer;
-            transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
-            flex-shrink: 0;
-        }
-
-        .swatch:hover { transform: scale(1.25); }
-        .swatch.active { border-color: #fff; box-shadow: 0 0 8px rgba(255,255,255,0.4); transform: scale(1.15); }
-
-        /* ── Timer sidebar ───────────────────────────────────────────────── */
+        /* ── Timer sidebar ────────────────────────────────────────────── */
         .timer-sidebar {
-            width: 190px;
-            flex-shrink: 0;
-            display: flex;
-            flex-direction: column;
-            gap: 18px;
+            width: 190px; flex-shrink: 0;
+            display: flex; flex-direction: column; gap: 18px;
             overflow-y: auto;
             border-left: 1px solid rgba(255,255,255,0.08);
             padding: 8px 0 8px 18px;
         }
-
         .sidebar-title {
-            font-size: 11px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            color: var(--dim);
+            font-size: 11px; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.1em; color: var(--dim);
             margin-bottom: 8px;
         }
-
-        .preset-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 6px;
-        }
-
+        .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
         .preset-btn {
-            padding: 9px 6px;
-            font: inherit;
-            font-size: 13px;
-            font-weight: 600;
+            padding: 9px 6px; font: inherit; font-size: 13px; font-weight: 600;
             color: #eef2ff;
-            background: rgba(255,255,255,0.07);
-            border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 10px;
-            cursor: pointer;
-            text-align: center;
+            background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 10px; cursor: pointer; text-align: center;
             transition: background 0.15s, border-color 0.15s, transform 0.1s;
         }
-
-        .preset-btn:hover {
-            background: rgba(165,140,255,0.22);
-            border-color: rgba(165,140,255,0.5);
-            transform: translateY(-1px);
-        }
-
+        .preset-btn:hover { background: rgba(165,140,255,0.22); border-color: rgba(165,140,255,0.5); transform: translateY(-1px); }
         .recent-list { display: flex; flex-direction: column; gap: 6px; }
-
         .recent-btn {
-            padding: 9px 12px;
-            font: inherit;
-            font-size: 13px;
-            font-weight: 600;
+            padding: 9px 12px; font: inherit; font-size: 13px; font-weight: 600;
             color: #eef2ff;
-            background: rgba(255,255,255,0.05);
-            border: 1px solid rgba(255,255,255,0.08);
-            border-radius: 10px;
-            cursor: pointer;
-            text-align: left;
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 10px; cursor: pointer; text-align: left;
             transition: background 0.15s, border-color 0.15s;
         }
+        .recent-btn:hover { background: rgba(126,226,168,0.15); border-color: rgba(126,226,168,0.4); }
 
-        .recent-btn:hover {
-            background: rgba(126,226,168,0.15);
-            border-color: rgba(126,226,168,0.4);
+        /* ── Settings panel ───────────────────────────────────────────── */
+        .settings-backdrop {
+            display: none; position: fixed; inset: 0; z-index: 90;
+            background: rgba(0,0,0,0.45);
+        }
+        .settings-backdrop.open { display: block; }
+
+        .settings-panel {
+            position: fixed; top: 0; right: 0; bottom: 0;
+            width: 340px; max-width: 95vw;
+            background: rgba(10,11,28,0.98);
+            border-left: 1px solid rgba(255,255,255,0.1);
+            z-index: 100; overflow-y: auto;
+            transform: translateX(100%);
+            transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+        }
+        .settings-panel.open { transform: translateX(0); }
+
+        .settings-header {
+            position: sticky; top: 0; z-index: 1;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 18px 20px 14px;
+            background: rgba(10,11,28,0.98);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+        .settings-header h2 { margin: 0; font-size: 17px; font-weight: 700; }
+
+        .close-btn {
+            padding: 6px 10px; font: inherit; font-size: 18px; line-height: 1;
+            color: var(--dim); background: none; border: none; cursor: pointer;
+            border-radius: 8px; transition: color 0.2s, background 0.2s;
+        }
+        .close-btn:hover { color: #f6f7ff; background: rgba(255,255,255,0.08); }
+
+        .settings-body {
+            padding: 20px 20px 40px;
+            display: flex; flex-direction: column; gap: 28px;
         }
 
-        /* ── Flash overlay ───────────────────────────────────────────────── */
+        .s-section { display: flex; flex-direction: column; gap: 10px; }
+        .s-title {
+            font-size: 12px; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.1em;
+            color: var(--accent);
+        }
+        .s-desc { font-size: 13px; color: var(--dim); line-height: 1.55; }
+        .s-desc strong { color: #eef2ff; }
+
+        /* Swatches */
+        .swatch-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        .swatch {
+            width: 28px; height: 28px; border-radius: 50%;
+            border: 2px solid transparent; cursor: pointer;
+            transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+        }
+        .swatch:hover { transform: scale(1.2); }
+        .swatch.active { border-color: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,0.18); transform: scale(1.12); }
+
+        /* Photo section */
+        .photo-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .file-label {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 10px 14px; font: inherit; font-size: 14px; font-weight: 600;
+            color: #eef2ff;
+            background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
+            border-radius: 10px; cursor: pointer;
+            transition: background 0.2s, border-color 0.2s;
+        }
+        .file-label:hover { background: rgba(165,140,255,0.2); border-color: rgba(165,140,255,0.5); }
+        .file-label input { display: none; }
+
+        .photo-status { font-size: 13px; color: var(--dim); }
+        .photo-status.has-photos { color: var(--accent2); }
+
+        .interval-row { display: flex; gap: 6px; flex-wrap: wrap; }
+        .interval-btn {
+            padding: 8px 14px; font: inherit; font-size: 13px; font-weight: 600;
+            color: var(--dim);
+            background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 999px; cursor: pointer;
+            transition: background 0.2s, color 0.2s, border-color 0.2s;
+        }
+        .interval-btn.active { color: #f6f7ff; background: rgba(165,140,255,0.25); border-color: rgba(165,140,255,0.6); }
+
+        .slider-wrap { display: flex; align-items: center; gap: 10px; }
+        .slider-label { font-size: 12px; color: var(--dim); white-space: nowrap; }
+        .opacity-slider {
+            flex: 1; -webkit-appearance: none; appearance: none;
+            height: 4px; border-radius: 999px;
+            background: rgba(255,255,255,0.15); outline: none; cursor: pointer;
+        }
+        .opacity-slider::-webkit-slider-thumb {
+            -webkit-appearance: none; width: 18px; height: 18px;
+            border-radius: 50%; background: var(--accent); cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+        }
+
+        .danger-btn {
+            align-self: flex-start;
+            padding: 9px 14px; font: inherit; font-size: 13px; font-weight: 600;
+            color: #ff8f8f;
+            background: rgba(255,100,100,0.08); border: 1px solid rgba(255,100,100,0.2);
+            border-radius: 10px; cursor: pointer;
+            transition: background 0.2s;
+        }
+        .danger-btn:hover { background: rgba(255,100,100,0.18); }
+
+        /* ── Flash overlay ────────────────────────────────────────────── */
         #flashOverlay {
-            position: fixed;
-            inset: 0;
-            background: #fff;
-            pointer-events: none;
-            opacity: 0;
-            z-index: 999;
+            position: fixed; inset: 0; background: #fff;
+            pointer-events: none; opacity: 0; z-index: 999;
         }
+        #flashOverlay.flashing { animation: screenFlash 0.6s ease-in-out infinite; }
+        @keyframes screenFlash { 0%, 100% { opacity: 0; } 50% { opacity: 0.88; } }
 
-        #flashOverlay.flashing {
-            animation: screenFlash 0.6s ease-in-out infinite;
-        }
-
-        @keyframes screenFlash {
-            0%, 100% { opacity: 0; }
-            50%       { opacity: 0.88; }
-        }
-
-        /* ── Display mode: both panels side by side ──────────────────────── */
+        /* ── Display mode ─────────────────────────────────────────────── */
         body.display-mode .tab-bar { display: none; }
 
-        body.display-mode .panels {
-            display: flex;
-            flex-direction: row;
-        }
+        body.display-mode .panels { display: flex; flex-direction: row; }
 
-        /* Override [hidden] — show both panels in display mode */
-        body.display-mode #panelClock,
-        body.display-mode #panelTimer {
+        /* Clock always visible — override [hidden] */
+        body.display-mode #panelClock {
             display: flex !important;
             position: static;
+            flex: 1;              /* full width when timer hidden */
+            padding: 5vh 5vw;
         }
 
-        body.display-mode #panelClock {
-            flex: 11;
-            padding: 5vh 4vw;
-            border-right: 1px solid rgba(255,255,255,0.08);
-        }
-
-        body.display-mode #panelTimer {
+        /* Timer visible only when .show-timer — override [hidden] */
+        body.display-mode.show-timer #panelTimer {
+            display: flex !important;
+            position: static;
             flex: 9;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             padding: 5vh 3vw;
+            border-left: 1px solid rgba(255,255,255,0.08);
         }
 
-        body.display-mode .timer-content { padding-right: 0; }
+        /* When timer is showing, shrink clock to 55% */
+        body.display-mode.show-timer #panelClock { flex: 11; }
 
+        /* Hide things that clutter the display */
         body.display-mode .timer-sidebar,
         body.display-mode .timer-inputs,
-        body.display-mode .color-swatches,
-        body.display-mode .clock-controls {
-            display: none !important;
-        }
+        body.display-mode .clock-controls { display: none !important; }
 
-        body.display-mode .clock-time {
-            font-size: clamp(60px, 10vw, 200px);
-        }
-
-        body.display-mode .clock-date {
-            font-size: clamp(14px, 2vw, 32px);
-        }
-
-        body.display-mode .timer-display {
-            font-size: clamp(48px, 8vw, 140px);
-        }
-
-        body.display-mode .ctrl-btn {
-            padding: 10px 22px;
-            font-size: 14px;
-        }
-
+        body.display-mode .clock-time { font-size: clamp(60px, 10vw, 200px); }
+        body.display-mode .clock-date { font-size: clamp(14px, 2vw, 32px); }
+        body.display-mode .timer-display { font-size: clamp(48px, 8vw, 140px); }
+        body.display-mode .ctrl-btn { padding: 10px 22px; font-size: 14px; }
         body.display-mode .timer-controls { margin-top: 14px; }
-
-        body.display-mode .timer-progress {
-            margin-top: 14px;
-            width: min(280px, 85%);
-        }
+        body.display-mode .timer-progress { margin-top: 14px; width: min(280px, 85%); }
+        body.display-mode .timer-content { padding-right: 0; }
 
         @media (max-width: 700px) {
             .timer-sidebar { display: none; }
             #panelTimer { flex-direction: column; padding: 20px; }
             .timer-content { padding-right: 0; }
-
             body.display-mode .panels { flex-direction: column; }
-            body.display-mode #panelClock {
-                flex: 1;
-                border-right: none;
-                border-bottom: 1px solid rgba(255,255,255,0.08);
+            body.display-mode #panelClock { flex: 1; padding: 3vh 4vw; }
+            body.display-mode.show-timer #panelTimer {
+                flex: 1; border-left: none;
+                border-top: 1px solid rgba(255,255,255,0.08);
                 padding: 3vh 4vw;
             }
-            body.display-mode #panelTimer { flex: 1; padding: 3vh 4vw; }
         }
     </style>
 </head>
 
 <body>
-    <div class="tab-bar">
-        <button class="tab-btn" id="tabClock" role="tab" aria-selected="true">Clock</button>
-        <button class="tab-btn" id="tabTimer" role="tab" aria-selected="false">Timer</button>
+    <!-- Normal tab bar -->
+    <div class="tab-bar" id="tabBar">
+        <button class="tab-btn" id="tabClock" aria-selected="true">Clock</button>
+        <button class="tab-btn" id="tabTimer" aria-selected="false">Timer</button>
+        <button class="gear-btn" id="gearBtn" title="Display Settings" aria-label="Open settings">⚙</button>
     </div>
 
+    <!-- Fullscreen overlay — auto-hides, appears on movement -->
+    <div class="fs-overlay" id="fsOverlay">
+        <span class="fs-label">Clock</span>
+        <button class="fs-toggle-btn" id="fsTimerBtn">Show Timer</button>
+        <button class="fs-gear-btn" id="fsGearBtn">⚙ Settings</button>
+    </div>
+
+    <!-- Panels -->
     <div class="panels">
+
         <!-- Clock -->
         <div class="panel" id="panelClock" role="tabpanel">
             <div class="clock-time">
@@ -450,10 +507,10 @@
         <div class="panel" id="panelTimer" role="tabpanel" hidden>
             <div class="timer-content">
                 <div class="timer-display" id="timerDisplay">
-                    <span id="timerH">00</span><span class="timer-sep">:</span><span
-                        id="timerM">00</span><span class="timer-sep">:</span><span id="timerS">00</span>
+                    <span id="timerH">00</span><span class="timer-sep">:</span>
+                    <span id="timerM">00</span><span class="timer-sep">:</span>
+                    <span id="timerS">00</span>
                 </div>
-
                 <div class="timer-inputs" id="timerInputs">
                     <div class="timer-input-group">
                         <label class="timer-input-label" for="inputH">Hours</label>
@@ -470,22 +527,16 @@
                         <input class="timer-seg" id="inputS" type="number" min="0" max="59" value="0">
                     </div>
                 </div>
-
                 <div class="timer-controls">
                     <button class="ctrl-btn start" id="timerStartBtn">Start</button>
                     <button class="ctrl-btn reset" id="timerResetBtn">Reset</button>
                 </div>
-
                 <div class="timer-progress">
                     <div class="timer-progress-bar" id="timerProgressBar" style="width:100%"></div>
                 </div>
-
-                <div class="color-swatches" id="colorSwatches">
-                    <span class="swatch-label">Theme</span>
-                </div>
             </div>
 
-            <div class="timer-sidebar" id="timerSidebar">
+            <div class="timer-sidebar">
                 <div>
                     <div class="sidebar-title">Presets</div>
                     <div class="preset-grid" id="presetGrid"></div>
@@ -496,11 +547,93 @@
                 </div>
             </div>
         </div>
+
+    </div>
+
+    <!-- Settings drawer -->
+    <div class="settings-backdrop" id="settingsBackdrop"></div>
+    <div class="settings-panel" id="settingsPanel" aria-label="Display Settings">
+        <div class="settings-header">
+            <h2>Display Settings</h2>
+            <button class="close-btn" id="closeSettings" aria-label="Close">✕</button>
+        </div>
+        <div class="settings-body">
+
+            <!-- Background Color -->
+            <div class="s-section">
+                <div class="s-title">Background Color</div>
+                <div class="s-desc">
+                    Sets the background for <strong>both Clock and Timer</strong>. If you also load a photo,
+                    this color sits behind it and shows through at the edges.
+                </div>
+                <div class="swatch-row" id="bgSwatches"></div>
+            </div>
+
+            <!-- Number Color -->
+            <div class="s-section">
+                <div class="s-title">Number Color</div>
+                <div class="s-desc">
+                    Changes the color of the clock and timer digits.
+                    Choose <strong>Multicolor</strong> and the digits cycle through 7 colors,
+                    switching automatically every minute — great for a lively display.
+                </div>
+                <div class="swatch-row" id="numSwatches"></div>
+            </div>
+
+            <!-- Background Photo -->
+            <div class="s-section">
+                <div class="s-title">Background Photo</div>
+                <div class="s-desc">
+                    Show your own photos behind the clock and timer.
+                    Pick individual image files <strong>or</strong> an entire folder — all images inside are used.
+                    Photos are kept in memory and need to be re-selected after a page refresh.
+                </div>
+
+                <div class="photo-actions">
+                    <label class="file-label" title="Pick one or more image files">
+                        📷 Choose Photos
+                        <input type="file" id="photoFileInput" multiple accept="image/*">
+                    </label>
+                    <label class="file-label" title="Pick a folder — all images inside are used">
+                        📁 Choose Folder
+                        <input type="file" id="photoFolderInput" multiple accept="image/*" webkitdirectory>
+                    </label>
+                </div>
+
+                <div class="photo-status" id="photoStatus">No photos selected</div>
+
+                <div class="s-desc" style="margin-top:4px">
+                    <strong>Change photo every</strong> — how often to switch to the next photo
+                    (only applies when more than one photo is loaded):
+                </div>
+                <div class="interval-row" id="intervalRow"></div>
+
+                <div class="s-desc" style="margin-top:4px">
+                    <strong>Text transparency</strong> — drag right to make the digits
+                    see-through over the photo. At 0 % the digits are fully solid;
+                    at 100 % they are completely invisible.
+                </div>
+                <div class="slider-wrap">
+                    <span class="slider-label">Solid</span>
+                    <input class="opacity-slider" id="opacitySlider" type="range" min="0" max="100" value="0">
+                    <span class="slider-label">See-through</span>
+                </div>
+
+                <button class="danger-btn" id="clearPhotosBtn">✕ Clear Photos</button>
+            </div>
+
+        </div>
     </div>
 
     <div id="flashOverlay"></div>
 
     <script>
+        // ── Tiny persistence helper ────────────────────────────────────────
+        const store = {
+            get: (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+            set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+        };
+
         // ── Tab switching ──────────────────────────────────────────────────
         const tabClock   = document.getElementById('tabClock');
         const tabTimer   = document.getElementById('tabTimer');
@@ -524,28 +657,24 @@
         const clockDate = document.getElementById('clockDate');
         const btn24h    = document.getElementById('btn24h');
         const btn12h    = document.getElementById('btn12h');
-        let use24h = true;
+        let use24h = store.get('ct.24h', true);
 
         function updateClock() {
             const now = new Date();
             if (use24h) {
-                clockHM.textContent =
-                    String(now.getHours()).padStart(2, '0') + ':' +
-                    String(now.getMinutes()).padStart(2, '0');
+                clockHM.textContent = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
             } else {
                 let h = now.getHours();
-                const ampm = h >= 12 ? 'PM' : 'AM';
+                const ap = h >= 12 ? 'PM' : 'AM';
                 h = h % 12 || 12;
-                clockHM.textContent = h + ':' + String(now.getMinutes()).padStart(2, '0') + ' ' + ampm;
+                clockHM.textContent = h + ':' + String(now.getMinutes()).padStart(2,'0') + ' ' + ap;
             }
-            clockS.textContent = String(now.getSeconds()).padStart(2, '0');
-            clockDate.textContent = now.toLocaleDateString(undefined, {
-                weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
-            });
+            clockS.textContent = String(now.getSeconds()).padStart(2,'0');
+            clockDate.textContent = now.toLocaleDateString(undefined, { weekday:'long', year:'numeric', month:'long', day:'numeric' });
         }
 
         function set24h(v) {
-            use24h = v;
+            use24h = v; store.set('ct.24h', v);
             btn24h.classList.toggle('active', v);
             btn12h.classList.toggle('active', !v);
             updateClock();
@@ -553,14 +682,11 @@
 
         btn24h.addEventListener('click', () => set24h(true));
         btn12h.addEventListener('click', () => set24h(false));
-        set24h(true);
+        set24h(use24h);
 
-        (function scheduleClock() {
-            updateClock();
-            setTimeout(scheduleClock, 1000 - (Date.now() % 1000));
-        })();
+        (function tickClock() { updateClock(); setTimeout(tickClock, 1000 - Date.now() % 1000); })();
 
-        // ── Timer state ────────────────────────────────────────────────────
+        // ── Timer ──────────────────────────────────────────────────────────
         const inputH         = document.getElementById('inputH');
         const inputM         = document.getElementById('inputM');
         const inputS         = document.getElementById('inputS');
@@ -574,34 +700,20 @@
         const timerProgressBar = document.getElementById('timerProgressBar');
         const flashOverlay   = document.getElementById('flashOverlay');
 
-        let timerTotal   = 0;
-        let timerLeft    = 0;
-        let timerRunning = false;
-        let timerTick    = null;
-        let timerEndTime = null;
+        let timerTotal = 0, timerLeft = 0;
+        let timerRunning = false, timerTick = null, timerEndTime = null;
 
-        function clamp(el, max) {
-            let v = parseInt(el.value, 10);
-            if (isNaN(v) || v < 0) v = 0;
-            if (v > max) v = max;
-            el.value = v;
-        }
-
+        function clamp(el, max) { let v = parseInt(el.value,10); if(isNaN(v)||v<0) v=0; if(v>max) v=max; el.value=v; }
         function readInputs() {
-            clamp(inputH, 99); clamp(inputM, 59); clamp(inputS, 59);
-            return (parseInt(inputH.value) || 0) * 3600
-                 + (parseInt(inputM.value) || 0) * 60
-                 + (parseInt(inputS.value) || 0);
+            clamp(inputH,99); clamp(inputM,59); clamp(inputS,59);
+            return (parseInt(inputH.value)||0)*3600 + (parseInt(inputM.value)||0)*60 + (parseInt(inputS.value)||0);
         }
 
         function renderTimerDisplay(secs) {
-            const h = Math.floor(secs / 3600);
-            const m = Math.floor((secs % 3600) / 60);
-            const s = secs % 60;
-            timerH.textContent = String(h).padStart(2, '0');
-            timerM.textContent = String(m).padStart(2, '0');
-            timerS.textContent = String(s).padStart(2, '0');
-            timerProgressBar.style.width = (timerTotal > 0 ? (secs / timerTotal) * 100 : 100) + '%';
+            timerH.textContent = String(Math.floor(secs/3600)).padStart(2,'0');
+            timerM.textContent = String(Math.floor((secs%3600)/60)).padStart(2,'0');
+            timerS.textContent = String(secs%60).padStart(2,'0');
+            timerProgressBar.style.width = (timerTotal>0 ? (secs/timerTotal)*100 : 100) + '%';
         }
 
         function setTimerBtnState(running) {
@@ -620,11 +732,9 @@
             timerLeft = left;
             renderTimerDisplay(left);
             if (left === 0) {
-                stopTick();
-                timerRunning = false;
+                stopTick(); timerRunning = false;
                 timerDisplay.classList.add('finished');
-                timerStartBtn.textContent = 'Start';
-                timerStartBtn.className = 'ctrl-btn start';
+                timerStartBtn.textContent = 'Start'; timerStartBtn.className = 'ctrl-btn start';
                 timerInputs.hidden = false;
                 startFlash();
                 if (window.parent !== window)
@@ -632,58 +742,35 @@
             }
         }
 
-        // ── Screen flash ───────────────────────────────────────────────────
+        // Flash
         let flashStop = null;
-
-        function startFlash() {
-            flashOverlay.classList.add('flashing');
-            clearTimeout(flashStop);
-            flashStop = setTimeout(stopFlash, 10000);
-        }
-
-        function stopFlash() {
-            flashOverlay.classList.remove('flashing');
-            clearTimeout(flashStop);
-        }
-
+        function startFlash() { flashOverlay.classList.add('flashing'); clearTimeout(flashStop); flashStop = setTimeout(stopFlash, 10000); }
+        function stopFlash()  { flashOverlay.classList.remove('flashing'); clearTimeout(flashStop); }
         document.addEventListener('pointerdown', stopFlash);
         document.addEventListener('keydown', stopFlash);
 
-        // ── Start / Pause / Reset ──────────────────────────────────────────
         timerStartBtn.addEventListener('click', () => {
             if (timerRunning) {
                 stopTick();
                 timerLeft = Math.max(0, Math.round((timerEndTime - Date.now()) / 1000));
-                timerEndTime = null;
-                setTimerBtnState(false);
+                timerEndTime = null; setTimerBtnState(false);
             } else {
                 if (timerLeft === 0 || timerLeft === timerTotal) {
-                    const total = readInputs();
-                    if (total <= 0) return;
-                    timerTotal = total;
-                    timerLeft  = total;
-                    saveRecent(total);
+                    const total = readInputs(); if (total <= 0) return;
+                    timerTotal = total; timerLeft = total; saveRecent(total);
                 }
-                timerDisplay.classList.remove('finished');
-                stopFlash();
+                timerDisplay.classList.remove('finished'); stopFlash();
                 timerEndTime = Date.now() + timerLeft * 1000;
-                setTimerBtnState(true);
-                tick();
-                timerTick = setInterval(tick, 250);
+                setTimerBtnState(true); tick(); timerTick = setInterval(tick, 250);
             }
         });
 
         timerResetBtn.addEventListener('click', () => {
-            stopTick();
-            stopFlash();
-            timerRunning = false;
-            timerEndTime = null;
-            timerLeft = timerTotal = 0;
+            stopTick(); stopFlash();
+            timerRunning = false; timerEndTime = null; timerLeft = timerTotal = 0;
             timerDisplay.classList.remove('finished');
-            renderTimerDisplay(0);
-            timerInputs.hidden = false;
-            timerStartBtn.textContent = 'Start';
-            timerStartBtn.className = 'ctrl-btn start';
+            renderTimerDisplay(0); timerInputs.hidden = false;
+            timerStartBtn.textContent = 'Start'; timerStartBtn.className = 'ctrl-btn start';
             inputH.value = inputM.value = inputS.value = 0;
         });
 
@@ -691,149 +778,254 @@
             el.addEventListener('input', () => renderTimerDisplay(readInputs()));
             el.addEventListener('focus', () => el.select());
         }
-
         renderTimerDisplay(0);
 
-        // ── Load a timer (from preset or recent) ───────────────────────────
         function loadTimer(secs) {
-            stopTick();
-            stopFlash();
-            timerRunning = false;
-            timerEndTime = null;
+            stopTick(); stopFlash(); timerRunning = false; timerEndTime = null;
             timerDisplay.classList.remove('finished');
-            timerTotal = secs;
-            timerLeft  = secs;
-            inputH.value = Math.floor(secs / 3600);
-            inputM.value = Math.floor((secs % 3600) / 60);
+            timerTotal = secs; timerLeft = secs;
+            inputH.value = Math.floor(secs/3600);
+            inputM.value = Math.floor((secs%3600)/60);
             inputS.value = secs % 60;
-            renderTimerDisplay(secs);
-            timerInputs.hidden = false;
-            timerStartBtn.textContent = 'Start';
-            timerStartBtn.className = 'ctrl-btn start';
+            renderTimerDisplay(secs); timerInputs.hidden = false;
+            timerStartBtn.textContent = 'Start'; timerStartBtn.className = 'ctrl-btn start';
             saveRecent(secs);
-            // Auto-start
             timerEndTime = Date.now() + secs * 1000;
-            setTimerBtnState(true);
-            tick();
-            timerTick = setInterval(tick, 250);
-            // Switch to timer tab (not in display mode — both panels already visible)
+            setTimerBtnState(true); tick(); timerTick = setInterval(tick, 250);
             if (!document.body.classList.contains('display-mode')) switchTab('timer');
         }
 
         // ── Presets ────────────────────────────────────────────────────────
         const PRESETS = [
-            { label: '1 min',  s: 60    },
-            { label: '3 min',  s: 180   },
-            { label: '5 min',  s: 300   },
-            { label: '10 min', s: 600   },
-            { label: '15 min', s: 900   },
-            { label: '20 min', s: 1200  },
-            { label: '25 min', s: 1500  },
-            { label: '30 min', s: 1800  },
-            { label: '45 min', s: 2700  },
-            { label: '1 hr',   s: 3600  },
+            {label:'1 min',s:60},{label:'3 min',s:180},{label:'5 min',s:300},
+            {label:'10 min',s:600},{label:'15 min',s:900},{label:'20 min',s:1200},
+            {label:'25 min',s:1500},{label:'30 min',s:1800},{label:'45 min',s:2700},{label:'1 hr',s:3600},
         ];
-
         const presetGrid = document.getElementById('presetGrid');
         for (const p of PRESETS) {
             const btn = document.createElement('button');
-            btn.className = 'preset-btn';
-            btn.textContent = p.label;
+            btn.className = 'preset-btn'; btn.textContent = p.label;
             btn.addEventListener('click', () => loadTimer(p.s));
             presetGrid.appendChild(btn);
         }
 
-        // ── Recent timers ──────────────────────────────────────────────────
-        const RECENT_KEY = 'smartDisplay.recentTimers';
-
-        function fmtDuration(secs) {
-            const h = Math.floor(secs / 3600);
-            const m = Math.floor((secs % 3600) / 60);
-            const s = secs % 60;
-            if (h > 0) return h + 'h' + (m ? ' ' + m + 'm' : '');
-            if (m > 0) return m + 'm' + (s ? ' ' + s + 's' : '');
-            return s + 's';
+        // ── Recent ─────────────────────────────────────────────────────────
+        function fmtDur(s) {
+            const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=s%60;
+            if(h>0) return h+'h'+(m?' '+m+'m':'');
+            if(m>0) return m+'m'+(sec?' '+sec+'s':'');
+            return sec+'s';
         }
-
-        function loadRecent() {
-            try { return JSON.parse(localStorage.getItem(RECENT_KEY)) || []; } catch { return []; }
-        }
-
         function saveRecent(secs) {
-            if (!secs) return;
-            let list = loadRecent().filter(v => v !== secs);
-            list.unshift(secs);
-            localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, 6)));
-            renderRecent();
+            if(!secs) return;
+            let l = store.get('ct.recent',[]).filter(v=>v!==secs);
+            l.unshift(secs); store.set('ct.recent', l.slice(0,6)); renderRecent();
         }
-
         const recentSection = document.getElementById('recentSection');
         const recentList    = document.getElementById('recentList');
-
         function renderRecent() {
-            const list = loadRecent();
-            recentSection.hidden = list.length === 0;
+            const list = store.get('ct.recent',[]);
+            recentSection.hidden = !list.length;
             recentList.replaceChildren();
-            for (const secs of list) {
+            for (const s of list) {
                 const btn = document.createElement('button');
-                btn.className = 'recent-btn';
-                btn.textContent = fmtDuration(secs);
-                btn.addEventListener('click', () => loadTimer(secs));
+                btn.className='recent-btn'; btn.textContent=fmtDur(s);
+                btn.addEventListener('click',()=>loadTimer(s));
                 recentList.appendChild(btn);
             }
         }
-
         renderRecent();
 
-        // ── VIBGYOR color themes ───────────────────────────────────────────
-        // Each entry: swatch color (visible dot) + background applied to body
-        const THEMES = [
-            { id: 'default', dot: '#4b5280', bg: '#0d0f21',  label: 'Default' },
-            { id: 'violet',  dot: '#7c3aed', bg: '#1e0038',  label: 'Violet'  },
-            { id: 'indigo',  dot: '#4f46e5', bg: '#0d0d3a',  label: 'Indigo'  },
-            { id: 'blue',    dot: '#2563eb', bg: '#001633',  label: 'Blue'    },
-            { id: 'green',   dot: '#16a34a', bg: '#002814',  label: 'Green'   },
-            { id: 'yellow',  dot: '#ca8a04', bg: '#1f1800',  label: 'Yellow'  },
-            { id: 'orange',  dot: '#ea580c', bg: '#1f0e00',  label: 'Orange'  },
-            { id: 'red',     dot: '#dc2626', bg: '#1f0000',  label: 'Red'     },
+        // ── Settings panel ─────────────────────────────────────────────────
+        const settingsPanel    = document.getElementById('settingsPanel');
+        const settingsBackdrop = document.getElementById('settingsBackdrop');
+        function openSettings()  { settingsPanel.classList.add('open'); settingsBackdrop.classList.add('open'); }
+        function closeSettings_() { settingsPanel.classList.remove('open'); settingsBackdrop.classList.remove('open'); }
+        document.getElementById('gearBtn').addEventListener('click', openSettings);
+        document.getElementById('fsGearBtn').addEventListener('click', openSettings);
+        document.getElementById('closeSettings').addEventListener('click', closeSettings_);
+        settingsBackdrop.addEventListener('click', closeSettings_);
+
+        // ── Background color ───────────────────────────────────────────────
+        const BG_THEMES = [
+            {id:'default',dot:'#4b5280',bg:'#0d0f21',label:'Default'},
+            {id:'violet', dot:'#7c3aed',bg:'#1e0038',label:'Violet' },
+            {id:'indigo', dot:'#4f46e5',bg:'#0d0d3a',label:'Indigo' },
+            {id:'blue',   dot:'#2563eb',bg:'#001633',label:'Blue'   },
+            {id:'green',  dot:'#16a34a',bg:'#002814',label:'Green'  },
+            {id:'yellow', dot:'#ca8a04',bg:'#1f1800',label:'Yellow' },
+            {id:'orange', dot:'#ea580c',bg:'#1f0e00',label:'Orange' },
+            {id:'red',    dot:'#dc2626',bg:'#1f0000',label:'Red'    },
         ];
-
-        const THEME_KEY = 'smartDisplay.clockTimerTheme';
-        let activeTheme = localStorage.getItem(THEME_KEY) || 'default';
-
-        function applyTheme(id) {
-            const t = THEMES.find(t => t.id === id) || THEMES[0];
-            document.body.style.background = t.bg;
-            activeTheme = id;
-            localStorage.setItem(THEME_KEY, id);
-            document.querySelectorAll('.swatch').forEach(el =>
-                el.classList.toggle('active', el.dataset.id === id)
-            );
+        let activeBg = store.get('ct.bgTheme','default');
+        function applyBg(id) {
+            const t = BG_THEMES.find(t=>t.id===id)||BG_THEMES[0];
+            document.body.style.backgroundColor = t.bg;
+            activeBg = id; store.set('ct.bgTheme',id);
+            document.querySelectorAll('.bg-sw').forEach(el=>el.classList.toggle('active',el.dataset.id===id));
         }
-
-        const swatchContainer = document.getElementById('colorSwatches');
-        for (const t of THEMES) {
+        const bgSwatches = document.getElementById('bgSwatches');
+        for (const t of BG_THEMES) {
             const sw = document.createElement('button');
-            sw.className = 'swatch' + (t.id === activeTheme ? ' active' : '');
-            sw.dataset.id = t.id;
-            sw.style.background = t.dot;
-            sw.title = t.label;
-            sw.setAttribute('aria-label', t.label + ' theme');
-            sw.addEventListener('click', () => applyTheme(t.id));
-            swatchContainer.appendChild(sw);
+            sw.className='swatch bg-sw'+(t.id===activeBg?' active':'');
+            sw.dataset.id=t.id; sw.style.background=t.dot;
+            sw.title=t.label; sw.setAttribute('aria-label',t.label+' background');
+            sw.addEventListener('click',()=>applyBg(t.id));
+            bgSwatches.appendChild(sw);
+        }
+        applyBg(activeBg);
+
+        // ── Number color (+ multicolor) ────────────────────────────────────
+        const NUM_COLORS = [
+            {id:'white', dot:'#ffffff',color:'#ffffff',label:'White'     },
+            {id:'violet',dot:'#c4b5fd',color:'#c4b5fd',label:'Violet'    },
+            {id:'blue',  dot:'#93c5fd',color:'#93c5fd',label:'Blue'      },
+            {id:'green', dot:'#86efac',color:'#86efac',label:'Green'     },
+            {id:'yellow',dot:'#fde68a',color:'#fde68a',label:'Yellow'    },
+            {id:'orange',dot:'#fed7aa',color:'#fed7aa',label:'Orange'    },
+            {id:'red',   dot:'#fca5a5',color:'#fca5a5',label:'Red'       },
+            {id:'multi', dot:null,     color:null,     label:'Multicolor'},
+        ];
+        const MULTI_CYCLE = ['#c4b5fd','#93c5fd','#86efac','#fde68a','#fed7aa','#fca5a5','#e879f9'];
+        let activeNum = store.get('ct.numColor','white');
+        let multiIdx = 0, multiTimer = null;
+
+        function setNumCss(color) { document.documentElement.style.setProperty('--num-color', color); }
+        function applyNum(id) {
+            clearInterval(multiTimer); multiTimer = null;
+            const c = NUM_COLORS.find(c=>c.id===id)||NUM_COLORS[0];
+            activeNum = id; store.set('ct.numColor',id);
+            document.querySelectorAll('.num-sw').forEach(el=>el.classList.toggle('active',el.dataset.id===id));
+            if (id==='multi') {
+                setNumCss(MULTI_CYCLE[multiIdx]);
+                multiTimer = setInterval(()=>{ multiIdx=(multiIdx+1)%MULTI_CYCLE.length; setNumCss(MULTI_CYCLE[multiIdx]); }, 60000);
+            } else {
+                setNumCss(c.color);
+            }
+        }
+        const numSwatches = document.getElementById('numSwatches');
+        for (const c of NUM_COLORS) {
+            const sw = document.createElement('button');
+            sw.className='swatch num-sw'+(c.id===activeNum?' active':'');
+            sw.dataset.id=c.id;
+            sw.style.background = c.id==='multi'
+                ? 'linear-gradient(135deg,#c4b5fd,#93c5fd,#86efac,#fde68a,#fca5a5,#e879f9)'
+                : c.dot;
+            sw.title=c.label; sw.setAttribute('aria-label',c.label+' number color');
+            sw.addEventListener('click',()=>applyNum(c.id));
+            numSwatches.appendChild(sw);
+        }
+        applyNum(activeNum);
+
+        // ── Background photos ──────────────────────────────────────────────
+        let photos=[], photoIdx=0, photoRotateTimer=null;
+        let photoIntervalMs = store.get('ct.photoMs', 5*60*1000);
+
+        const INTERVALS = [
+            {label:'1 min', ms:60*1000},
+            {label:'5 min', ms:5*60*1000},
+            {label:'15 min',ms:15*60*1000},
+            {label:'30 min',ms:30*60*1000},
+            {label:'1 hr',  ms:60*60*1000},
+        ];
+        const intervalRow  = document.getElementById('intervalRow');
+        const photoStatus  = document.getElementById('photoStatus');
+        const opacitySlider = document.getElementById('opacitySlider');
+
+        for (const iv of INTERVALS) {
+            const btn = document.createElement('button');
+            btn.className='interval-btn'+(iv.ms===photoIntervalMs?' active':'');
+            btn.dataset.ms=iv.ms; btn.textContent=iv.label;
+            btn.addEventListener('click',()=>{
+                photoIntervalMs=iv.ms; store.set('ct.photoMs',iv.ms);
+                document.querySelectorAll('.interval-btn').forEach(b=>b.classList.toggle('active',Number(b.dataset.ms)===iv.ms));
+                startPhotoRotation();
+            });
+            intervalRow.appendChild(btn);
         }
 
-        applyTheme(activeTheme);
+        function updatePhotoStatus() {
+            if (!photos.length) { photoStatus.textContent='No photos selected'; photoStatus.classList.remove('has-photos'); }
+            else { photoStatus.textContent=`✓ ${photos.length} photo${photos.length>1?'s':''} loaded`; photoStatus.classList.add('has-photos'); }
+        }
+        function applyPhoto() {
+            if (!photos.length) { document.body.style.backgroundImage=''; return; }
+            document.body.style.backgroundImage=`url('${photos[photoIdx]}')`;
+            document.body.style.backgroundSize='cover';
+            document.body.style.backgroundPosition='center';
+        }
+        function startPhotoRotation() {
+            clearInterval(photoRotateTimer); photoRotateTimer=null;
+            if (photos.length>1) photoRotateTimer=setInterval(()=>{ photoIdx=(photoIdx+1)%photos.length; applyPhoto(); }, photoIntervalMs);
+        }
+        function handleFiles(files) {
+            const imgs=Array.from(files).filter(f=>f.type.startsWith('image/'));
+            if (!imgs.length) return;
+            photos.forEach(u=>URL.revokeObjectURL(u));
+            photos=imgs.map(f=>URL.createObjectURL(f));
+            photoIdx=0; applyPhoto(); startPhotoRotation(); updatePhotoStatus();
+        }
+        document.getElementById('photoFileInput').addEventListener('change',e=>handleFiles(e.target.files));
+        document.getElementById('photoFolderInput').addEventListener('change',e=>handleFiles(e.target.files));
+        document.getElementById('clearPhotosBtn').addEventListener('click',()=>{
+            photos.forEach(u=>URL.revokeObjectURL(u));
+            photos=[]; photoIdx=0; clearInterval(photoRotateTimer); photoRotateTimer=null;
+            document.body.style.backgroundImage='';
+            document.getElementById('photoFileInput').value='';
+            document.getElementById('photoFolderInput').value='';
+            updatePhotoStatus();
+        });
+        updatePhotoStatus();
 
-        // ── Smart Display shell integration ───────────────────────────────
+        // Text opacity
+        const savedOpacity = store.get('ct.opacity',0);
+        opacitySlider.value = savedOpacity;
+        document.documentElement.style.setProperty('--num-opacity', 1 - savedOpacity/100);
+        opacitySlider.addEventListener('input',()=>{
+            const v=parseInt(opacitySlider.value);
+            store.set('ct.opacity',v);
+            document.documentElement.style.setProperty('--num-opacity', 1 - v/100);
+        });
+
+        // ── Fullscreen / display mode ──────────────────────────────────────
+        const fsOverlay  = document.getElementById('fsOverlay');
+        const fsTimerBtn = document.getElementById('fsTimerBtn');
+        let displayTimerVisible = false;
+        let fsHideTimer = null;
+
+        function showFsBar() {
+            fsOverlay.classList.add('shown');
+            clearTimeout(fsHideTimer);
+            fsHideTimer = setTimeout(()=>fsOverlay.classList.remove('shown'), 3000);
+        }
+
+        function setFsTimer(visible) {
+            displayTimerVisible = visible;
+            document.body.classList.toggle('show-timer', visible);
+            fsTimerBtn.textContent = visible ? 'Hide Timer' : 'Show Timer';
+            fsTimerBtn.classList.toggle('active', visible);
+        }
+
+        fsTimerBtn.addEventListener('click', () => { setFsTimer(!displayTimerVisible); showFsBar(); });
+
+        function onDisplayMode(on) {
+            document.body.classList.toggle('display-mode', on);
+            if (on) {
+                // Show timer only if the user was on the timer tab when they hit Fullscreen
+                setFsTimer(!panelTimer.hidden);
+                showFsBar();
+            }
+        }
+
+        // ── Shell integration ──────────────────────────────────────────────
         window.addEventListener('message', e => {
             if (e.origin !== location.origin) return;
-            if (e.data?.type === 'smart-display:mode')
-                document.body.classList.toggle('display-mode', !!e.data.display);
+            if (e.data?.type === 'smart-display:mode') onDisplayMode(!!e.data.display);
         });
 
         for (const ev of ['pointerdown', 'pointermove']) {
             document.addEventListener(ev, () => {
+                if (document.body.classList.contains('display-mode')) showFsBar();
                 if (window.parent !== window && document.body.classList.contains('display-mode'))
                     window.parent.postMessage({ type: 'smart-display:activity' }, location.origin);
             });
