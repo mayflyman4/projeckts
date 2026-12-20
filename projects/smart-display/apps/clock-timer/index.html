@@ -459,6 +459,9 @@
         /* When timer is showing, shrink clock to 55% */
         body.display-mode.show-timer #panelClock { flex: 11; }
 
+        /* Hide timer panel in fullscreen when show-timer is off (panelTimer may not carry [hidden]) */
+        body.display-mode:not(.show-timer) #panelTimer { display: none !important; }
+
         /* Only clock controls are hidden in display mode — inputs and presets stay accessible */
         body.display-mode .clock-controls { display: none !important; }
 
@@ -628,7 +631,7 @@
                 <div class="s-desc">
                     Show your own photos behind the clock and timer.
                     Pick individual image files <strong>or</strong> an entire folder — all images inside are used.
-                    Photos are kept in memory and need to be re-selected after a page refresh.
+                    Photos are saved in your browser and restored automatically on refresh — they never leave your device.
                 </div>
 
                 <div class="photo-actions">
