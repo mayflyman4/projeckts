@@ -216,8 +216,15 @@
             font-size: 22px;
             font-weight: 600;
             letter-spacing: 0.03em;
-            pointer-events: none;
+            cursor: pointer;
             user-select: none;
+            transition: background 0.2s, transform 0.15s;
+        }
+        body.display-mode #cornerClock.visible:hover {
+            background: rgba(255,255,255,0.15);
+        }
+        body.display-mode #cornerClock.visible:active {
+            transform: scale(0.95);
         }
 
         #cornerClock .cc-s {
@@ -668,6 +675,9 @@
 
         setInterval(() => { updateCornerClock(); }, 1000);
         updateCornerClock();
+
+        // Click corner clock → jump to Clock & Timer
+        cornerClock.addEventListener('click', () => openApp('clock-timer'));
 
         // Hook into openApp and setDisplayMode to keep corner clock in sync
         const _origOpenApp = openApp;
