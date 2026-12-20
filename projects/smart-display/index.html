@@ -302,6 +302,11 @@
             z-index: 10;
         }
 
+        /* Push iframe content below the iOS status bar in display mode */
+        body.display-mode #stage {
+            padding-top: env(safe-area-inset-top);
+        }
+
         #stage:fullscreen,
         #stage:-webkit-full-screen {
             width: 100%;
