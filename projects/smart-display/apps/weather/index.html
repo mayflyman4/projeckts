@@ -331,7 +331,10 @@ btnC.addEventListener('click', () => { unit='c'; localStorage.setItem(UNIT_KEY,'
 btnF.addEventListener('click', () => { unit='f'; localStorage.setItem(UNIT_KEY,'f'); setUnitUI(); if (wxData) renderWx(wxData); });
 setUnitUI();
 
-gearBtn.addEventListener('click', () => drawer.classList.add('open'));
+gearBtn.addEventListener('click', () => {
+    if (document.body.classList.contains('display-mode')) return;
+    drawer.classList.add('open');
+});
 drawerClose.addEventListener('click', () => drawer.classList.remove('open'));
 
 async function searchCity(query) {

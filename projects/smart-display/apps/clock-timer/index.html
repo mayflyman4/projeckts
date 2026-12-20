@@ -442,7 +442,67 @@
             display: flex !important;
             position: static;
             flex: 1;              /* full width when timer hidden */
-            padding: 5vh 5vw;
+            flex-direction: row;
+            align-items: stretch;
+            padding: 0;
+        }
+
+        /* When timer is showing, hide weather to avoid 3-column cramping */
+        body.display-mode.show-timer .fs-weather { display: none !important; }
+        body.display-mode.show-timer .clock-main { padding: 5vh 5vw; }
+
+        /* ── fs-weather: left 60% pane, fullscreen only ───────────────── */
+        .fs-weather {
+            display: none; /* hidden in normal mode */
+            flex: 6;
+            flex-direction: column;
+            justify-content: center;
+            gap: 10px;
+            padding: 4vh 4vw;
+            border-right: 1px solid rgba(255,255,255,0.08);
+            overflow: hidden;
+            background: linear-gradient(135deg, rgba(255,255,255,0.03) 0%, transparent 100%);
+        }
+        body.display-mode .fs-weather { display: flex; }
+
+        .fsw-city {
+            font-size: clamp(12px, 1.4vw, 20px);
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            opacity: 0.5;
+        }
+        .fsw-main { display: flex; align-items: baseline; gap: 14px; }
+        .fsw-emoji { font-size: clamp(40px, 5.5vw, 80px); line-height: 1; }
+        .fsw-temp {
+            font-size: clamp(60px, 10vw, 150px);
+            font-weight: 300;
+            letter-spacing: -0.04em;
+            line-height: 1;
+        }
+        .fsw-cond { font-size: clamp(14px, 1.6vw, 22px); opacity: 0.6; }
+        .fsw-stats {
+            display: flex; gap: 10px; flex-wrap: wrap;
+            font-size: clamp(12px, 1.2vw, 17px); opacity: 0.5;
+        }
+        .fsw-chart { margin-top: auto; padding-top: 8px; }
+        .fsw-chart svg { width: 100%; height: 60px; display: block; }
+        .fsw-hours { display: flex; justify-content: space-between; font-size: 10px; opacity: 0.35; margin-top: 2px; }
+        .fsw-updated { font-size: 11px; opacity: 0.25; }
+
+        /* ── clock-main: right 40% pane ──────────────────────────────── */
+        .clock-main {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;        /* full space in normal mode */
+            width: 100%;
+            padding: 32px 24px;
+        }
+        body.display-mode .clock-main {
+            flex: 4;
+            padding: 3vh 2vw;
         }
 
         /* Timer visible only when .show-timer — override [hidden] */
@@ -466,8 +526,89 @@
         /* Only clock controls are hidden in display mode — inputs and presets stay accessible */
         body.display-mode .clock-controls { display: none !important; }
 
-        body.display-mode .clock-time { font-size: clamp(60px, 10vw, 200px); }
-        body.display-mode .clock-date { font-size: clamp(14px, 2vw, 32px); }
+        /* When weather pane is hidden (timer shown or no weather), use full-width sizes */
+        body.display-mode.show-timer .clock-time,
+        body.display-mode .fs-weather[hidden] ~ .clock-main .clock-time { font-size: clamp(60px, 10vw, 200px); }
+        /* Default (weather visible): clock in 40% column — use smaller clamp */
+        body.display-mode .clock-time { font-size: clamp(50px, 7vw, 140px); }
+        body.display-mode .clock-date { font-size: clamp(13px, 1.6vw, 26px); }
+
+        /* ── World clocks strip ───────────────────────────────────────── */
+        .world-clocks-strip {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px 24px;
+            margin-top: 14px;
+        }
+        .wc-item {
+            display: flex;
+            align-items: baseline;
+            gap: 7px;
+        }
+        .wc-city {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.35);
+        }
+        .wc-time {
+            font-size: 15px;
+            font-weight: 400;
+            font-variant-numeric: tabular-nums;
+            color: rgba(255,255,255,0.65);
+            letter-spacing: 0.01em;
+        }
+        body.display-mode .world-clocks-strip { margin-top: 20px; gap: 10px 36px; }
+        body.display-mode .wc-city { font-size: 13px; }
+        body.display-mode .wc-time { font-size: clamp(18px, 2.2vw, 32px); }
+
+        /* ── World clocks settings ────────────────────────────────────── */
+        .wc-search-row { display: flex; gap: 8px; }
+        .wc-input {
+            flex: 1;
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 8px;
+            color: #eef2ff; font: inherit; font-size: 13px;
+            padding: 8px 11px; outline: none;
+        }
+        .wc-input::placeholder { color: rgba(255,255,255,0.3); }
+        .wc-input:focus { border-color: rgba(255,255,255,0.3); }
+        .wc-search-btn {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.14);
+            border-radius: 8px;
+            color: #eef2ff; font: inherit; font-size: 13px; font-weight: 600;
+            padding: 8px 13px; cursor: pointer; transition: background 0.2s; white-space: nowrap;
+        }
+        .wc-search-btn:hover { background: rgba(255,255,255,0.18); }
+        .wc-results { display: flex; flex-direction: column; gap: 5px; margin-top: 6px; }
+        .wc-result-item {
+            padding: 8px 12px; border-radius: 8px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.09);
+            cursor: pointer; font-size: 13px; transition: background 0.2s;
+        }
+        .wc-result-item:hover { background: rgba(255,255,255,0.12); }
+        .wc-result-item .r-name { font-weight: 600; }
+        .wc-result-item .r-sub { color: var(--dim); font-size: 11px; margin-top: 1px; }
+        .wc-added { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+        .wc-tag {
+            display: flex; align-items: center; gap: 5px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 999px;
+            padding: 4px 10px 4px 12px;
+            font-size: 12px; color: #eef2ff;
+        }
+        .wc-tag-remove {
+            background: none; border: none; color: rgba(255,255,255,0.4);
+            cursor: pointer; font-size: 13px; padding: 0; line-height: 1;
+            transition: color 0.2s;
+        }
+        .wc-tag-remove:hover { color: #f87171; }
         body.display-mode .timer-display { font-size: clamp(40px, 5vw, 100px); }
         body.display-mode .ctrl-btn { padding: 10px 18px; font-size: 14px; }
         body.display-mode .timer-controls { margin-top: 10px; }
@@ -539,14 +680,42 @@
 
         <!-- Clock -->
         <div class="panel" id="panelClock" role="tabpanel">
-            <div class="clock-time">
-                <span id="clockH">00</span><span class="clock-colon" id="clockColon">:</span><span id="clockMins">00</span><span class="clock-seconds" id="clockS">00</span>
+
+            <!-- Weather pane — left 60%, fullscreen only -->
+            <div class="fs-weather" id="fsWeather">
+                <div class="fsw-city" id="fswCity">—</div>
+                <div class="fsw-main">
+                    <span class="fsw-emoji" id="fswEmoji"></span>
+                    <span class="fsw-temp" id="fswTemp">—</span>
+                </div>
+                <div class="fsw-cond" id="fswCond">—</div>
+                <div class="fsw-stats">
+                    <span id="fswFeels">—</span>
+                    <span>·</span>
+                    <span id="fswHumid">—</span>
+                    <span>·</span>
+                    <span id="fswWind">—</span>
+                </div>
+                <div class="fsw-chart">
+                    <svg id="fswSvg" viewBox="0 0 400 60" preserveAspectRatio="none"></svg>
+                    <div class="fsw-hours" id="fswHours"></div>
+                </div>
+                <div class="fsw-updated" id="fswUpdated"></div>
             </div>
-            <div class="clock-date" id="clockDate"></div>
-            <div class="clock-controls">
-                <button class="pill-btn" id="btn24h">24h</button>
-                <button class="pill-btn" id="btn12h">12h</button>
+
+            <!-- Clock pane — right 40% in fullscreen, full in normal mode -->
+            <div class="clock-main">
+                <div class="clock-time">
+                    <span id="clockH">00</span><span class="clock-colon" id="clockColon">:</span><span id="clockMins">00</span><span class="clock-seconds" id="clockS">00</span>
+                </div>
+                <div class="clock-date" id="clockDate"></div>
+                <div class="world-clocks-strip" id="wcStrip"></div>
+                <div class="clock-controls">
+                    <button class="pill-btn" id="btn24h">24h</button>
+                    <button class="pill-btn" id="btn12h">12h</button>
+                </div>
             </div>
+
         </div>
 
         <!-- Timer -->
@@ -666,6 +835,39 @@
                 </div>
 
                 <button class="danger-btn" id="clearPhotosBtn">✕ Clear Photos</button>
+            </div>
+
+            <!-- Weather -->
+            <div class="s-section">
+                <div class="s-title">Weather (Fullscreen)</div>
+                <div class="s-desc">
+                    Shows live weather on the left in fullscreen. Search a city to enable it.
+                </div>
+                <div class="wc-search-row">
+                    <input class="wc-input" id="wxInput" placeholder="Search city…" autocomplete="off">
+                    <button class="wc-search-btn" id="wxSearchBtn">Search</button>
+                </div>
+                <div class="wc-results" id="wxResults"></div>
+                <div id="wxCurrentCity" style="font-size:12px;color:var(--dim);margin-top:4px"></div>
+                <div style="display:flex;gap:8px;margin-top:8px">
+                    <button class="wc-search-btn" id="wxBtnC" style="flex:1">°C</button>
+                    <button class="wc-search-btn" id="wxBtnF" style="flex:1">°F</button>
+                </div>
+            </div>
+
+            <!-- World Clocks -->
+            <div class="s-section">
+                <div class="s-title">World Clocks</div>
+                <div class="s-desc">
+                    Show times for other cities below the main clock.
+                    Search a city to add it; remove any with ✕.
+                </div>
+                <div class="wc-search-row">
+                    <input class="wc-input" id="wcInput" placeholder="Search city…" autocomplete="off">
+                    <button class="wc-search-btn" id="wcSearchBtn">Search</button>
+                </div>
+                <div class="wc-results" id="wcResults"></div>
+                <div class="wc-added" id="wcAdded"></div>
             </div>
 
         </div>
@@ -1093,6 +1295,234 @@
             photos = records.map(r => URL.createObjectURL(r.blob));
             photoIdx = 0; applyPhoto(); startPhotoRotation(); updatePhotoStatus();
         }).catch(()=>{});
+
+        // ── World Clocks ───────────────────────────────────────────────────
+        const WC_KEY     = 'ct.worldclocks';
+        const WC_GEO_API = 'https://geocoding-api.open-meteo.com/v1/search';
+
+        let wcCities = store.get(WC_KEY, []);
+
+        const wcStrip    = document.getElementById('wcStrip');
+        const wcInput    = document.getElementById('wcInput');
+        const wcSearchBtn= document.getElementById('wcSearchBtn');
+        const wcResultsEl= document.getElementById('wcResults');
+        const wcAddedEl  = document.getElementById('wcAdded');
+
+        function wcTimeInZone(tz) {
+            try {
+                return new Intl.DateTimeFormat('en-US', {
+                    timeZone: tz, hour:'2-digit', minute:'2-digit', hour12: false
+                }).format(new Date()).replace(/^24:/, '00:');
+            } catch { return '--:--'; }
+        }
+
+        function renderWcStrip() {
+            wcStrip.innerHTML = '';
+            for (const c of wcCities) {
+                const item = document.createElement('div');
+                item.className = 'wc-item';
+                item.innerHTML = `<span class="wc-city">${c.city}</span><span class="wc-time" data-tz="${c.tz}"></span>`;
+                wcStrip.appendChild(item);
+            }
+            tickWcStrip();
+        }
+
+        function tickWcStrip() {
+            wcStrip.querySelectorAll('[data-tz]').forEach(el => {
+                el.textContent = wcTimeInZone(el.dataset.tz);
+            });
+        }
+
+        function renderWcAdded() {
+            wcAddedEl.innerHTML = '';
+            for (const c of wcCities) {
+                const tag = document.createElement('div');
+                tag.className = 'wc-tag';
+                tag.innerHTML = `<span>${c.city}</span><button class="wc-tag-remove" data-id="${c.id}" title="Remove">✕</button>`;
+                wcAddedEl.appendChild(tag);
+            }
+            wcAddedEl.querySelectorAll('.wc-tag-remove').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    wcCities = wcCities.filter(c => c.id !== btn.dataset.id);
+                    store.set(WC_KEY, wcCities);
+                    renderWcStrip(); renderWcAdded();
+                });
+            });
+        }
+
+        async function wcSearch(query) {
+            if (!query.trim()) return;
+            wcSearchBtn.textContent = '…';
+            wcResultsEl.innerHTML = '';
+            try {
+                const r = await fetch(`${WC_GEO_API}?name=${encodeURIComponent(query)}&count=6&language=en&format=json`);
+                const d = await r.json();
+                const items = (d.results || []).filter(x => x.timezone);
+                if (!items.length) { wcResultsEl.innerHTML = '<div style="color:var(--dim);font-size:12px">No results</div>'; return; }
+                for (const item of items) {
+                    if (wcCities.find(c => c.tz === item.timezone && c.city === item.name)) continue;
+                    const el = document.createElement('div');
+                    el.className = 'wc-result-item';
+                    const sub = [item.admin1, item.country].filter(Boolean).join(', ');
+                    el.innerHTML = `<div class="r-name">${item.name}</div><div class="r-sub">${sub} · ${item.timezone}</div>`;
+                    el.addEventListener('click', () => {
+                        wcCities.push({ id: item.name+'_'+Date.now(), city: item.name, country: item.country||'', tz: item.timezone });
+                        store.set(WC_KEY, wcCities);
+                        renderWcStrip(); renderWcAdded();
+                        wcResultsEl.innerHTML = '';
+                        wcInput.value = '';
+                    });
+                    wcResultsEl.appendChild(el);
+                }
+            } catch { wcResultsEl.innerHTML = '<div style="color:var(--dim);font-size:12px">Search failed</div>'; }
+            finally { wcSearchBtn.textContent = 'Search'; }
+        }
+
+        wcSearchBtn.addEventListener('click', () => wcSearch(wcInput.value));
+        wcInput.addEventListener('keydown', e => { if (e.key === 'Enter') wcSearch(wcInput.value); });
+
+        renderWcStrip();
+        renderWcAdded();
+
+        // ── Embedded weather (fullscreen left pane) ────────────────────────
+        const WX_STORE   = 'weather:location';
+        const WX_UNIT_K  = 'weather:unit';
+        const WX_API_URL = 'https://api.open-meteo.com/v1/forecast';
+        const WX_CODES   = {
+            0:{l:'Clear sky',e:'☀️'},1:{l:'Mainly clear',e:'🌤️'},2:{l:'Partly cloudy',e:'⛅'},3:{l:'Overcast',e:'☁️'},
+            45:{l:'Fog',e:'🌫️'},48:{l:'Icy fog',e:'🌫️'},
+            51:{l:'Light drizzle',e:'🌦️'},53:{l:'Drizzle',e:'🌦️'},55:{l:'Heavy drizzle',e:'🌦️'},
+            61:{l:'Light rain',e:'🌧️'},63:{l:'Rain',e:'🌧️'},65:{l:'Heavy rain',e:'🌧️'},
+            71:{l:'Light snow',e:'🌨️'},73:{l:'Snow',e:'❄️'},75:{l:'Heavy snow',e:'❄️'},
+            80:{l:'Light showers',e:'🌦️'},81:{l:'Showers',e:'🌧️'},82:{l:'Heavy showers',e:'⛈️'},
+            95:{l:'Thunderstorm',e:'⛈️'},96:{l:'Thunderstorm',e:'⛈️'},99:{l:'Thunderstorm',e:'⛈️'}
+        };
+
+        let wxLoc  = null, wxUnit = 'c', wxRefreshTimer = null;
+        try { wxLoc  = JSON.parse(localStorage.getItem(WX_STORE)); } catch {}
+        try { wxUnit = localStorage.getItem(WX_UNIT_K) || 'c'; } catch {}
+
+        const wxInput      = document.getElementById('wxInput');
+        const wxSearchBtn  = document.getElementById('wxSearchBtn');
+        const wxResultsEl  = document.getElementById('wxResults');
+        const wxCurrentCity= document.getElementById('wxCurrentCity');
+        const wxBtnC       = document.getElementById('wxBtnC');
+        const wxBtnF       = document.getElementById('wxBtnF');
+
+        function wxToUnit(c) { return wxUnit === 'f' ? Math.round(c * 9/5 + 32) : Math.round(c); }
+        function wxUnitLabel() { return wxUnit === 'f' ? '°F' : '°C'; }
+
+        function updateWxUnitUI() {
+            wxBtnC.style.opacity = wxUnit === 'c' ? '1' : '0.45';
+            wxBtnF.style.opacity = wxUnit === 'f' ? '1' : '0.45';
+        }
+        wxBtnC.addEventListener('click', () => { wxUnit='c'; try{localStorage.setItem(WX_UNIT_K,'c');}catch{} updateWxUnitUI(); fetchClockWeather(); });
+        wxBtnF.addEventListener('click', () => { wxUnit='f'; try{localStorage.setItem(WX_UNIT_K,'f');}catch{} updateWxUnitUI(); fetchClockWeather(); });
+        updateWxUnitUI();
+
+        async function wxSearch(query) {
+            if (!query.trim()) return;
+            wxSearchBtn.textContent = '…';
+            wxResultsEl.innerHTML = '';
+            try {
+                const r = await fetch(`${WC_GEO_API}?name=${encodeURIComponent(query)}&count=5&language=en&format=json`);
+                const d = await r.json();
+                const items = d.results || [];
+                if (!items.length) { wxResultsEl.innerHTML = '<div style="color:var(--dim);font-size:12px">No results</div>'; return; }
+                for (const item of items) {
+                    const el = document.createElement('div');
+                    el.className = 'wc-result-item';
+                    const sub = [item.admin1, item.country].filter(Boolean).join(', ');
+                    el.innerHTML = `<div class="r-name">${item.name}</div><div class="r-sub">${sub}</div>`;
+                    el.addEventListener('click', () => {
+                        wxLoc = { name: item.name, country: item.country || '', lat: item.latitude, lon: item.longitude };
+                        try { localStorage.setItem(WX_STORE, JSON.stringify(wxLoc)); } catch {}
+                        wxResultsEl.innerHTML = '';
+                        wxInput.value = '';
+                        updateWxCurrentCity();
+                        fetchClockWeather();
+                    });
+                    wxResultsEl.appendChild(el);
+                }
+            } catch { wxResultsEl.innerHTML = '<div style="color:var(--dim);font-size:12px">Search failed</div>'; }
+            finally { wxSearchBtn.textContent = 'Search'; }
+        }
+
+        wxSearchBtn.addEventListener('click', () => wxSearch(wxInput.value));
+        wxInput.addEventListener('keydown', e => { if (e.key === 'Enter') wxSearch(wxInput.value); });
+
+        function updateWxCurrentCity() {
+            wxCurrentCity.textContent = wxLoc ? `Current: ${[wxLoc.name, wxLoc.country].filter(Boolean).join(', ')}` : 'No city set';
+        }
+
+        async function fetchClockWeather() {
+            if (!wxLoc) return;
+            try {
+                const params = new URLSearchParams({
+                    latitude: wxLoc.lat, longitude: wxLoc.lon, timezone: 'auto',
+                    current: 'temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m',
+                    hourly: 'temperature_2m', forecast_days: 2, wind_speed_unit: 'kmh'
+                });
+                const r = await fetch(`${WX_API_URL}?${params}`);
+                const d = await r.json();
+                renderClockWeather(d);
+            } catch {}
+            clearInterval(wxRefreshTimer);
+            wxRefreshTimer = setInterval(fetchClockWeather, 10 * 60 * 1000);
+        }
+
+        function renderClockWeather(d) {
+            const c = d.current, wx = WX_CODES[c.weather_code] || {l:'—',e:'🌡️'};
+            document.getElementById('fswCity').textContent   = [wxLoc.name, wxLoc.country].filter(Boolean).join(', ');
+            document.getElementById('fswEmoji').textContent  = wx.e;
+            document.getElementById('fswTemp').textContent   = wxToUnit(c.temperature_2m) + wxUnitLabel();
+            document.getElementById('fswCond').textContent   = wx.l;
+            document.getElementById('fswFeels').textContent  = 'Feels ' + wxToUnit(c.apparent_temperature) + wxUnitLabel();
+            document.getElementById('fswHumid').textContent  = c.relative_humidity_2m + '% humid';
+            document.getElementById('fswWind').textContent   = Math.round(c.wind_speed_10m) + ' km/h';
+            document.getElementById('fswUpdated').textContent = 'Updated ' + new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+            renderClockWxChart(d);
+        }
+
+        function renderClockWxChart(d) {
+            const now = new Date(), curH = now.getHours();
+            const startIdx = d.hourly.time.findIndex(t => new Date(t).getHours() === curH && new Date(t).toDateString() === now.toDateString());
+            const slice = d.hourly.temperature_2m.slice(startIdx, startIdx + 25);
+            const timeSlice = d.hourly.time.slice(startIdx, startIdx + 25);
+            if (!slice.length) return;
+            const W = 400, H = 60, pad = 4;
+            const min = Math.min(...slice), max = Math.max(...slice), range = max - min || 1;
+            const pts = slice.map((t, i) => [
+                pad + (i/(slice.length-1))*(W-pad*2),
+                H - pad - ((t-min)/range)*(H-pad*2-10)
+            ]);
+            const path = pts.map((p,i) => (i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+            const area = path+` L${pts[pts.length-1][0].toFixed(1)},${H} L${pts[0][0].toFixed(1)},${H} Z`;
+            document.getElementById('fswSvg').innerHTML = `
+                <defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="rgba(255,255,255,0.2)"/>
+                    <stop offset="100%" stop-color="rgba(255,255,255,0.02)"/>
+                </linearGradient></defs>
+                <path d="${area}" fill="url(#wg)"/>
+                <path d="${path}" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="${pts[0][0].toFixed(1)}" cy="${pts[0][1].toFixed(1)}" r="3" fill="white"/>
+            `;
+            const hoursEl = document.getElementById('fswHours');
+            hoursEl.innerHTML = '';
+            timeSlice.filter((_,i)=>i%6===0).forEach(t => {
+                const sp = document.createElement('span');
+                const h = new Date(t).getHours();
+                sp.textContent = h===0?'Midn':(h===12?'Noon':h+'h');
+                hoursEl.appendChild(sp);
+            });
+        }
+
+        updateWxCurrentCity();
+        if (wxLoc) fetchClockWeather();
+
+        // Tick world clock times every second (piggyback on clock tick)
+        const _origUpdateClock = updateClock;
+        updateClock = function() { _origUpdateClock(); tickWcStrip(); };
 
         // Text opacity
         const savedOpacity = store.get('ct.opacity',0);
