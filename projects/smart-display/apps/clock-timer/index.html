@@ -459,9 +459,12 @@
             justify-content: center;
             gap: 10px;
             padding: 4vh 4vw;
-            border-right: 1px solid rgba(255,255,255,0.08);
+            border-right: 1px solid rgba(255,255,255,0.1);
             overflow: hidden;
-            background: linear-gradient(135deg, rgba(255,255,255,0.03) 0%, transparent 100%);
+            background: linear-gradient(to right,
+                rgba(0,0,0,0.55) 0%,
+                rgba(0,0,0,0.3) 70%,
+                rgba(0,0,0,0.05) 100%);
         }
         body.display-mode .fs-weather { display: flex; }
 
@@ -470,20 +473,24 @@
             font-weight: 700;
             letter-spacing: 0.08em;
             text-transform: uppercase;
-            opacity: 0.5;
+            opacity: 0.7;
+            text-shadow: 0 1px 6px rgba(0,0,0,0.8);
         }
         .fsw-main { display: flex; align-items: baseline; gap: 14px; }
-        .fsw-emoji { font-size: clamp(40px, 5.5vw, 80px); line-height: 1; }
+        .fsw-emoji { font-size: clamp(40px, 5.5vw, 80px); line-height: 1; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.6)); }
         .fsw-temp {
             font-size: clamp(60px, 10vw, 150px);
             font-weight: 300;
             letter-spacing: -0.04em;
             line-height: 1;
+            color: var(--num-color, #ffffff);
+            text-shadow: 0 0 40px var(--num-glow, rgba(255,255,255,0.15)), 0 2px 10px rgba(0,0,0,0.7);
         }
-        .fsw-cond { font-size: clamp(14px, 1.6vw, 22px); opacity: 0.6; }
+        .fsw-cond { font-size: clamp(14px, 1.6vw, 22px); opacity: 0.85; text-shadow: 0 1px 6px rgba(0,0,0,0.8); }
         .fsw-stats {
             display: flex; gap: 10px; flex-wrap: wrap;
-            font-size: clamp(12px, 1.2vw, 17px); opacity: 0.5;
+            font-size: clamp(12px, 1.2vw, 17px); opacity: 0.75;
+            text-shadow: 0 1px 4px rgba(0,0,0,0.8);
         }
         .fsw-chart { margin-top: auto; padding-top: 8px; }
         .fsw-chart svg { width: 100%; height: 60px; display: block; }
@@ -503,6 +510,10 @@
         body.display-mode .clock-main {
             flex: 4;
             padding: 3vh 2vw;
+            background: linear-gradient(to left,
+                rgba(0,0,0,0.5) 0%,
+                rgba(0,0,0,0.25) 70%,
+                rgba(0,0,0,0.0) 100%);
         }
 
         /* Timer visible only when .show-timer — override [hidden] */
@@ -822,6 +833,16 @@
                     (only applies when more than one photo is loaded):
                 </div>
                 <div class="interval-row" id="intervalRow"></div>
+
+                <div class="s-desc" style="margin-top:4px">
+                    <strong>Photo dimming</strong> — darken the photo so text stays readable.
+                    50% is a good starting point.
+                </div>
+                <div class="slider-wrap">
+                    <span class="slider-label">Bright</span>
+                    <input class="opacity-slider" id="dimSlider" type="range" min="0" max="90" value="50">
+                    <span class="slider-label">Dark</span>
+                </div>
 
                 <div class="s-desc" style="margin-top:4px">
                     <strong>Text transparency</strong> — drag right to make the digits
@@ -1260,9 +1281,10 @@
         }
         function applyPhoto() {
             if (!photos.length) { document.body.style.backgroundImage=''; return; }
-            document.body.style.backgroundImage=`url('${photos[photoIdx]}')`;
-            document.body.style.backgroundSize='cover';
-            document.body.style.backgroundPosition='center';
+            const dim = store.get('ct.dim', 50) / 100;
+            document.body.style.backgroundImage=`linear-gradient(rgba(0,0,0,${dim}),rgba(0,0,0,${dim})),url('${photos[photoIdx]}')`;
+            document.body.style.backgroundSize='cover,cover';
+            document.body.style.backgroundPosition='center,center';
         }
         function startPhotoRotation() {
             clearInterval(photoRotateTimer); photoRotateTimer=null;
@@ -1523,6 +1545,14 @@
         // Tick world clock times every second (piggyback on clock tick)
         const _origUpdateClock = updateClock;
         updateClock = function() { _origUpdateClock(); tickWcStrip(); };
+
+        // Photo dimming
+        const dimSlider = document.getElementById('dimSlider');
+        dimSlider.value = store.get('ct.dim', 50);
+        dimSlider.addEventListener('input', () => {
+            store.set('ct.dim', parseInt(dimSlider.value));
+            applyPhoto(); // re-applies dim overlay baked into background-image
+        });
 
         // Text opacity
         const savedOpacity = store.get('ct.opacity',0);
