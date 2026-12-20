@@ -12,15 +12,10 @@
             color: #f6f7ff;
         }
 
-        * {
-            box-sizing: border-box;
-        }
+        * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
 
-        html,
-        body {
-            height: 100%;
-        }
-
+        html, body { height: 100%; }
         body {
             margin: 0;
             font-family: Inter, Arial, sans-serif;
@@ -29,7 +24,7 @@
         }
 
         .wrap {
-            max-width: 640px;
+            max-width: 680px;
             margin: 0 auto;
             display: grid;
             gap: 20px;
@@ -38,42 +33,100 @@
         .card {
             padding: 22px;
             border-radius: 20px;
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.08);
+            box-shadow: 0 12px 28px rgba(0,0,0,0.18);
         }
 
-        h2 {
-            margin: 0 0 14px;
-            font-size: 20px;
+        h2 { margin: 0 0 14px; font-size: 20px; }
+
+        /* ── Live channel cards ──────────────────────────────────── */
+        .live-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
         }
 
-        label {
+        .ch-card {
+            padding: 18px 20px;
+            border-radius: 16px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.08);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        .ch-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .ch-avatar {
+            width: 46px; height: 46px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            flex-shrink: 0;
+        }
+
+        .ch-name {
+            font-weight: 700;
+            font-size: 16px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .ch-url {
+            font-size: 12px;
+            color: #9aa0c6;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .ch-count {
+            font-size: clamp(32px, 7vw, 60px);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            font-variant-numeric: tabular-nums;
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+
+        .ch-status {
+            font-size: 12px;
+            color: #9aa0c6;
+        }
+
+        .ch-status.error { color: #ff8f8f; }
+
+        /* ── Settings ────────────────────────────────────────────── */
+        .s-label {
             display: block;
-            margin: 14px 0 6px;
+            margin: 14px 0 8px;
             font-weight: 700;
             font-size: 14px;
             color: #d7dbf5;
         }
 
-        input {
+        .s-label:first-child { margin-top: 0; }
+
+        input[type="url"],
+        input[type="password"],
+        input[type="number"] {
             width: 100%;
-            padding: 12px 14px;
+            padding: 11px 13px;
             font: inherit;
+            font-size: 14px;
             color: #f6f7ff;
-            background: rgba(0, 0, 0, 0.35);
-            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(0,0,0,0.35);
+            border: 1px solid rgba(255,255,255,0.15);
             border-radius: 10px;
         }
 
-        input:focus {
-            outline: none;
-            border-color: #a58cff;
-        }
-
-        input[aria-invalid="true"] {
-            border-color: #ff6b6b;
-        }
+        input:focus { outline: none; border-color: #a58cff; }
+        input[aria-invalid="true"] { border-color: #ff6b6b; }
 
         .hint {
             margin: 6px 0 0;
@@ -82,9 +135,7 @@
             line-height: 1.5;
         }
 
-        .hint a {
-            color: #c3c9ff;
-        }
+        .hint a { color: #c3c9ff; }
 
         .field-error {
             margin: 6px 0 0;
@@ -93,15 +144,89 @@
             min-height: 1em;
         }
 
+        /* Channel list in settings */
+        .channel-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .channel-entry {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 12px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 10px;
+        }
+
+        .channel-entry-url {
+            flex: 1;
+            font-size: 13px;
+            color: #c3c9ff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .remove-btn {
+            padding: 4px 8px;
+            font: inherit;
+            font-size: 13px;
+            color: #ff8f8f;
+            background: none;
+            border: 1px solid rgba(255,100,100,0.25);
+            border-radius: 6px;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background 0.15s;
+        }
+
+        .remove-btn:hover { background: rgba(255,100,100,0.15); }
+
+        .empty-channels {
+            padding: 10px 12px;
+            font-size: 13px;
+            color: #9aa0c6;
+            border: 1px dashed rgba(255,255,255,0.1);
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .add-row {
+            display: flex;
+            gap: 8px;
+            align-items: flex-start;
+        }
+
+        .add-row input { flex: 1; }
+
+        .add-btn {
+            padding: 11px 16px;
+            font: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            color: #fff;
+            background: rgba(165,140,255,0.3);
+            border: 1px solid rgba(165,140,255,0.5);
+            border-radius: 10px;
+            cursor: pointer;
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: background 0.2s;
+        }
+
+        .add-btn:hover { background: rgba(165,140,255,0.45); }
+
         .row {
             display: flex;
             align-items: center;
             gap: 10px;
         }
 
-        .row input {
-            width: 90px;
-        }
+        .row input { width: 90px; }
 
         .btn {
             margin-top: 18px;
@@ -115,73 +240,39 @@
             cursor: pointer;
         }
 
-        .btn:hover {
-            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
-        }
+        .btn:hover { box-shadow: 0 6px 14px rgba(0,0,0,0.25); }
 
-        /* Live count */
-        .channel {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
-
-        .channel img {
-            width: 56px;
-            height: 56px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.1);
-        }
-
-        .channel-name {
-            font-weight: 700;
-            font-size: 18px;
-        }
-
-        .count {
-            margin: 18px 0 6px;
-            font-size: clamp(44px, 10vw, 84px);
-            font-weight: 800;
-            letter-spacing: -0.03em;
-            font-variant-numeric: tabular-nums;
-        }
-
-        .status {
-            font-size: 13px;
-            color: #9aa0c6;
-        }
-
-        .status.error {
-            color: #ff8f8f;
-        }
-
-        [hidden] {
-            display: none !important;
-        }
-
-        /* ── Display mode: only the number ─────────────────────────────── */
-        #display {
-            display: none;
-        }
-
+        /* ── Display mode ────────────────────────────────────────── */
         body.display-mode {
             padding: 0;
             overflow: hidden;
             background: #000;
         }
 
-        body.display-mode .wrap {
+        body.display-mode .wrap { display: none; }
+
+        #display {
             display: none;
+            height: 100%;
         }
 
         body.display-mode #display {
-            height: 100%;
             display: grid;
-            place-items: center;
+            /* columns set by JS based on channel count */
         }
 
-        #displayCount {
-            font-size: min(22vw, 60vh);
+        .display-ch {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            border-right: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .display-ch:last-child { border-right: none; }
+
+        .display-ch-count {
             font-weight: 800;
             letter-spacing: -0.04em;
             font-variant-numeric: tabular-nums;
@@ -189,86 +280,90 @@
             line-height: 1;
             white-space: nowrap;
         }
+
+        .display-ch-name {
+            font-weight: 600;
+            color: rgba(255,255,255,0.5);
+            margin-top: 10px;
+            text-align: center;
+        }
     </style>
 </head>
 
 <body>
     <div class="wrap">
-        <section class="card" id="liveCard" hidden>
-            <div class="channel">
-                <img id="avatar" alt="">
-                <div>
-                    <div class="channel-name" id="channelName">—</div>
-                    <div class="status" id="channelUrl"></div>
-                </div>
-            </div>
-            <div class="count" id="count">—</div>
-            <div class="status" id="status"></div>
-        </section>
+        <!-- Live channel cards (shown when tracking) -->
+        <div id="liveGrid" class="live-grid" hidden></div>
 
-        <form class="card" id="settings" novalidate>
+        <!-- Settings -->
+        <section class="card" id="settingsCard">
             <h2>Settings</h2>
 
-            <label for="urlInput">YouTube channel URL</label>
-            <input id="urlInput" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false"
-                placeholder="https://www.youtube.com/@yourchannel">
-            <p class="hint">Use the channel's <code>@handle</code> or <code>/channel/UC…</code> address.</p>
-            <p class="field-error" id="urlError"></p>
+            <span class="s-label">Channels to track</span>
+            <p class="hint" style="margin:0 0 10px">Add one or more YouTube channels. Each is tracked and displayed separately.</p>
+            <div class="channel-list" id="channelList"></div>
 
-            <label for="keyInput">YouTube Data API key</label>
+            <div class="add-row">
+                <input id="addUrlInput" type="url" inputmode="url" autocomplete="off"
+                    autocapitalize="off" spellcheck="false"
+                    placeholder="https://www.youtube.com/@yourchannel">
+                <button class="add-btn" id="addBtn" type="button">+ Add</button>
+            </div>
+            <p class="field-error" id="addError"></p>
+
+            <label class="s-label" for="keyInput" style="margin-top:18px">YouTube Data API key</label>
             <input id="keyInput" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…">
             <p class="hint">Stored only in this browser — never sent anywhere except YouTube.
-                <a href="https://developers.google.com/youtube/v3/getting-started" target="_blank" rel="noopener">How to
-                    get a key</a> (Google's guide). In short: in
-                <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Google Cloud
-                    Console</a>, enable <em>YouTube Data API v3</em>, create an API key, and restrict it to this site's
-                address.</p>
+                <a href="https://developers.google.com/youtube/v3/getting-started" target="_blank" rel="noopener">How to get a key</a>
+                — in <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Google Cloud Console</a>
+                enable <em>YouTube Data API v3</em>, create an API key, and restrict it to this site's address.</p>
             <p class="field-error" id="keyError"></p>
 
-            <label for="intervalInput">Refresh every</label>
+            <label class="s-label" for="intervalInput">Refresh every</label>
             <div class="row">
                 <input id="intervalInput" type="number" min="1" max="59" step="1" inputmode="numeric">
                 <span>minutes (1–59)</span>
             </div>
             <p class="field-error" id="intervalError"></p>
 
-            <button class="btn" type="submit">Save &amp; start</button>
-            <p class="hint">YouTube rounds public subscriber counts (e.g. 1,234,567 shows as 1,230,000), so the number
-                only changes in those steps.</p>
-        </form>
+            <button class="btn" id="saveBtn" type="button">Save &amp; start</button>
+            <p class="hint">YouTube rounds public subscriber counts (e.g. 1,234,567 shows as 1,230,000).</p>
+        </section>
     </div>
 
-    <div id="display" aria-live="polite">
-        <div id="displayCount">—</div>
-    </div>
+    <!-- Display mode view -->
+    <div id="display" aria-live="polite"></div>
 
     <script src="validate.js"></script>
     <script>
         const STORE = 'smartDisplay.youtubeSubscribers';
         const DEFAULT_MINUTES = 5;
-        const params = new URLSearchParams(location.search);
-        const DEMO = params.get('demo') === '1'; // fake data, no API key needed
+        const DEMO = new URLSearchParams(location.search).get('demo') === '1';
 
-        const $ = id => document.getElementById(id);
-        const form = $('settings');
-        const urlInput = $('urlInput');
-        const keyInput = $('keyInput');
-        const intervalInput = $('intervalInput');
-
-        let timer = null;
-        let tick = null;
-        let nextAt = 0;
-        let lastGood = null; // keep showing the last good number if a fetch fails
-
-        function load() {
-            try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; }
+        // ── Persistence ────────────────────────────────────────────────
+        function loadSettings() {
+            try {
+                const v = JSON.parse(localStorage.getItem(STORE)) || {};
+                // Migrate old single-channel format
+                if (v.url && !v.channels) v.channels = [v.url];
+                return { channels: v.channels || [], key: v.key || '', minutes: v.minutes || DEFAULT_MINUTES };
+            } catch { return { channels: [], key: '', minutes: DEFAULT_MINUTES }; }
         }
-        function save(s) {
+
+        function saveSettings(s) {
             localStorage.setItem(STORE, JSON.stringify(s));
         }
 
+        // ── Current state ──────────────────────────────────────────────
+        let settings = loadSettings();
+        // Runtime: map url → { timer, tick, nextAt, lastGood, cardEl, displayEl }
+        const states = new Map();
+
+        // ── Utilities ──────────────────────────────────────────────────
+        const nf = new Intl.NumberFormat();
+
         function parseMinutes(value) {
-            const s = String(value).trim();
+            const s = String(value ?? '').trim();
             if (!/^\d+$/.test(s)) return null;
             const n = Number(s);
             return n >= 1 && n <= 59 ? n : null;
@@ -276,156 +371,309 @@
 
         function setError(input, el, msg) {
             el.textContent = msg || '';
-            input.setAttribute('aria-invalid', msg ? 'true' : 'false');
+            if (input) input.setAttribute('aria-invalid', msg ? 'true' : 'false');
         }
 
-        const nf = new Intl.NumberFormat();
+        // ── Render channel list in settings ────────────────────────────
+        const channelListEl = document.getElementById('channelList');
 
-        function render(data) {
-            $('liveCard').hidden = false;
-            $('channelName').textContent = data.title;
-            $('channelUrl').textContent = data.url;
-            if (data.avatar) $('avatar').src = data.avatar;
-            const text = data.hidden ? 'Hidden' : nf.format(data.subscribers);
-            $('count').textContent = text;
-            $('displayCount').textContent = text;
+        function renderChannelList() {
+            channelListEl.replaceChildren();
+            if (!settings.channels.length) {
+                const p = document.createElement('div');
+                p.className = 'empty-channels';
+                p.textContent = 'No channels added yet. Paste a URL above and click + Add.';
+                channelListEl.appendChild(p);
+                return;
+            }
+            settings.channels.forEach((url, idx) => {
+                const row = document.createElement('div');
+                row.className = 'channel-entry';
+                const label = document.createElement('span');
+                label.className = 'channel-entry-url';
+                label.textContent = url.replace('https://www.youtube.com/', '');
+                label.title = url;
+                const btn = document.createElement('button');
+                btn.className = 'remove-btn';
+                btn.textContent = '✕ Remove';
+                btn.addEventListener('click', () => removeChannel(idx));
+                row.append(label, btn);
+                channelListEl.appendChild(row);
+            });
         }
 
-        function setStatus(msg, isError) {
-            const el = $('status');
-            el.textContent = msg;
-            el.classList.toggle('error', !!isError);
+        function removeChannel(idx) {
+            const url = settings.channels[idx];
+            settings.channels.splice(idx, 1);
+            saveSettings(settings);
+            stopChannel(url);
+            renderChannelList();
+            renderLiveGrid();
+            renderDisplay();
         }
 
-        async function fetchChannel(parsed, key) {
+        // ── Add channel ────────────────────────────────────────────────
+        const addUrlInput = document.getElementById('addUrlInput');
+        const addBtn      = document.getElementById('addBtn');
+        const addError    = document.getElementById('addError');
+
+        addBtn.addEventListener('click', () => {
+            const parsed = parseChannelUrl(addUrlInput.value);
+            if (!parsed.ok) { setError(addUrlInput, addError, parsed.reason); return; }
+            if (settings.channels.includes(parsed.canonical)) {
+                setError(addUrlInput, addError, 'This channel is already in the list.'); return;
+            }
+            setError(addUrlInput, addError, '');
+            settings.channels.push(parsed.canonical);
+            saveSettings(settings);
+            addUrlInput.value = '';
+            renderChannelList();
+        });
+
+        addUrlInput.addEventListener('input', () => setError(addUrlInput, addError, ''));
+        addUrlInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addBtn.click(); } });
+
+        // ── Live grid ─────────────────────────────────────────────────
+        const liveGridEl = document.getElementById('liveGrid');
+
+        function renderLiveGrid() {
+            liveGridEl.replaceChildren();
+            if (!settings.channels.length) { liveGridEl.hidden = true; return; }
+            liveGridEl.hidden = false;
+            for (const url of settings.channels) {
+                const card = makeCard(url);
+                liveGridEl.appendChild(card);
+                if (!states.has(url)) states.set(url, { timer: null, tick: null, nextAt: 0, lastGood: null, cardEl: card, displayEl: null });
+                else states.get(url).cardEl = card;
+            }
+        }
+
+        function makeCard(url) {
+            const shortUrl = url.replace('https://www.youtube.com/', '');
+            const card = document.createElement('div');
+            card.className = 'ch-card';
+            card.innerHTML = `
+                <div class="ch-header">
+                    <img class="ch-avatar" src="" alt="" style="display:none">
+                    <div>
+                        <div class="ch-name">—</div>
+                        <div class="ch-url">${shortUrl}</div>
+                    </div>
+                </div>
+                <div class="ch-count">—</div>
+                <div class="ch-status">Loading…</div>
+            `;
+            return card;
+        }
+
+        // ── Display mode view ─────────────────────────────────────────
+        const displayEl = document.getElementById('display');
+
+        function renderDisplay() {
+            displayEl.replaceChildren();
+            const n = settings.channels.length;
+            displayEl.style.gridTemplateColumns = `repeat(${Math.min(n, 3)}, 1fr)`;
+            const fontSize = n <= 1 ? 'min(22vw, 60vh)' : n === 2 ? 'min(13vw, 45vh)' : 'min(9vw, 35vh)';
+            const nameFontSize = n <= 1 ? 'clamp(14px, 2.5vw, 32px)' : 'clamp(12px, 1.5vw, 24px)';
+
+            for (const url of settings.channels) {
+                const col = document.createElement('div');
+                col.className = 'display-ch';
+                const countEl = document.createElement('div');
+                countEl.className = 'display-ch-count';
+                countEl.style.fontSize = fontSize;
+                countEl.textContent = '—';
+                const nameEl = document.createElement('div');
+                nameEl.className = 'display-ch-name';
+                nameEl.style.fontSize = nameFontSize;
+                nameEl.textContent = url.replace('https://www.youtube.com/', '');
+                col.append(countEl, nameEl);
+                displayEl.appendChild(col);
+                if (states.has(url)) states.get(url).displayEl = countEl;
+                else states.set(url, { timer: null, tick: null, nextAt: 0, lastGood: null, cardEl: null, displayEl: countEl });
+            }
+        }
+
+        // ── Fetch a single channel ─────────────────────────────────────
+        async function fetchChannel(url, key) {
             if (DEMO) {
                 const base = 1234000 + Math.floor(Math.random() * 9) * 1000;
-                return { title: 'Demo Channel', url: parsed.canonical, avatar: '', subscribers: base, hidden: false };
+                return { title: 'Demo Channel', avatar: '', subscribers: base, hidden: false };
             }
+            const parsed = parseChannelUrl(url);
+            if (!parsed.ok) throw new Error('Invalid URL.');
             const api = new URL('https://www.googleapis.com/youtube/v3/channels');
             api.searchParams.set('part', 'snippet,statistics');
             api.searchParams.set(parsed.kind === 'handle' ? 'forHandle' : 'id',
                 parsed.kind === 'handle' ? '@' + parsed.value : parsed.value);
             api.searchParams.set('key', key);
-
             const res = await fetch(api, { cache: 'no-store' });
             const body = await res.json().catch(() => ({}));
             if (!res.ok) {
                 const reason = body?.error?.errors?.[0]?.reason || '';
-                if (reason === 'keyInvalid' || res.status === 400 && /API key/i.test(body?.error?.message || '')) {
+                if (reason === 'keyInvalid' || (res.status === 400 && /API key/i.test(body?.error?.message || '')))
                     throw new Error('The API key is not valid.');
-                }
-                if (reason === 'quotaExceeded' || reason === 'dailyLimitExceeded') {
-                    throw new Error('Daily YouTube API quota used up. It resets at midnight Pacific time.');
-                }
-                if (res.status === 403) {
-                    throw new Error('The API key was refused (' + (reason || 'forbidden') +
-                        '). Check that YouTube Data API v3 is enabled and the key allows this site.');
-                }
+                if (reason === 'quotaExceeded' || reason === 'dailyLimitExceeded')
+                    throw new Error('Daily YouTube API quota used up. Resets at midnight Pacific time.');
+                if (res.status === 403)
+                    throw new Error('API key refused (' + (reason || 'forbidden') + '). Check YouTube Data API v3 is enabled.');
                 throw new Error('YouTube API error ' + res.status + (reason ? ' (' + reason + ')' : '') + '.');
             }
             const ch = body.items?.[0];
             if (!ch) throw new Error('No channel found at that URL.');
             return {
                 title: ch.snippet.title,
-                url: parsed.canonical,
                 avatar: ch.snippet.thumbnails?.default?.url || '',
                 subscribers: Number(ch.statistics.subscriberCount),
                 hidden: !!ch.statistics.hiddenSubscriberCount,
             };
         }
 
-        function stop() {
-            clearInterval(timer);
-            clearInterval(tick);
-            timer = tick = null;
+        // ── Update card + display cell ─────────────────────────────────
+        function applyData(url, data) {
+            const st = states.get(url);
+            if (!st) return;
+            const countText = data.hidden ? 'Hidden' : nf.format(data.subscribers);
+
+            if (st.cardEl) {
+                const img = st.cardEl.querySelector('.ch-avatar');
+                if (data.avatar) { img.src = data.avatar; img.style.display = ''; }
+                st.cardEl.querySelector('.ch-name').textContent = data.title;
+                st.cardEl.querySelector('.ch-count').textContent = countText;
+            }
+            if (st.displayEl) {
+                st.displayEl.textContent = countText;
+                // Update channel name in display cell (sibling)
+                const nameEl = st.displayEl.nextElementSibling;
+                if (nameEl) nameEl.textContent = data.title;
+            }
         }
 
-        function start(settings) {
-            stop();
-            const parsed = parseChannelUrl(settings.url);
-            if (!parsed.ok || (!settings.key && !DEMO)) return;
-            const ms = settings.minutes * 60 * 1000;
+        function setChannelStatus(url, msg, isErr) {
+            const st = states.get(url);
+            if (!st?.cardEl) return;
+            const el = st.cardEl.querySelector('.ch-status');
+            el.textContent = msg;
+            el.classList.toggle('error', !!isErr);
+        }
 
-            async function refresh() {
-                nextAt = Date.now() + ms;
-                setStatus('Updating…');
-                try {
-                    lastGood = await fetchChannel(parsed, settings.key);
-                    render(lastGood);
-                    setStatus('Updated ' + new Date().toLocaleTimeString() + ' · ' + countdown());
-                } catch (err) {
-                    if (lastGood) render(lastGood);
-                    $('liveCard').hidden = false;
-                    setStatus(err.message + ' Retrying in ' + settings.minutes + ' min.', true);
-                }
+        // ── Start/stop per-channel tracking ───────────────────────────
+        function stopChannel(url) {
+            const st = states.get(url);
+            if (!st) return;
+            clearInterval(st.timer); clearInterval(st.tick);
+            st.timer = st.tick = null;
+            states.delete(url);
+        }
+
+        function stopAll() {
+            for (const url of states.keys()) {
+                const st = states.get(url);
+                clearInterval(st.timer); clearInterval(st.tick);
             }
+            states.clear();
+        }
+
+        function startChannel(url, key, minutes) {
+            const ms = minutes * 60 * 1000;
+
+            if (!states.has(url)) states.set(url, { timer: null, tick: null, nextAt: 0, lastGood: null, cardEl: null, displayEl: null });
+            const st = states.get(url);
+            clearInterval(st.timer); clearInterval(st.tick);
 
             function countdown() {
-                const s = Math.max(0, Math.round((nextAt - Date.now()) / 1000));
+                const s = Math.max(0, Math.round((st.nextAt - Date.now()) / 1000));
                 return 'next in ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
             }
 
+            async function refresh() {
+                st.nextAt = Date.now() + ms;
+                setChannelStatus(url, 'Updating…');
+                try {
+                    const data = await fetchChannel(url, key);
+                    st.lastGood = data;
+                    applyData(url, data);
+                    setChannelStatus(url, 'Updated ' + new Date().toLocaleTimeString() + ' · ' + countdown());
+                } catch (err) {
+                    if (st.lastGood) applyData(url, st.lastGood);
+                    setChannelStatus(url, err.message + ' Retrying in ' + minutes + ' min.', true);
+                }
+            }
+
             refresh();
-            timer = setInterval(refresh, ms);
-            tick = setInterval(() => {
-                const el = $('status');
-                if (!el.classList.contains('error') && el.textContent.includes('next in')) {
-                    el.textContent = el.textContent.replace(/next in \d+:\d{2}/, countdown());
+            st.timer = setInterval(refresh, ms);
+            st.tick  = setInterval(() => {
+                const statusEl = st.cardEl?.querySelector('.ch-status');
+                if (statusEl && !statusEl.classList.contains('error') && statusEl.textContent.includes('next in')) {
+                    statusEl.textContent = statusEl.textContent.replace(/next in \d+:\d{2}/, countdown());
                 }
             }, 1000);
         }
 
-        form.addEventListener('submit', e => {
-            e.preventDefault();
-            const parsed = parseChannelUrl(urlInput.value);
-            const key = keyInput.value.trim();
-            const minutes = parseMinutes(intervalInput.value);
+        function startAll() {
+            if (!settings.key && !DEMO) return;
+            if (!settings.channels.length) return;
+            for (const url of settings.channels) {
+                startChannel(url, settings.key, parseMinutes(settings.minutes) || DEFAULT_MINUTES);
+            }
+        }
 
-            setError(urlInput, $('urlError'), parsed.ok ? '' : parsed.reason);
+        // ── Save & start button ────────────────────────────────────────
+        const keyInput      = document.getElementById('keyInput');
+        const intervalInput = document.getElementById('intervalInput');
+        const keyError      = document.getElementById('keyError');
+        const intervalError = document.getElementById('intervalError');
+
+        document.getElementById('saveBtn').addEventListener('click', () => {
+            const key     = keyInput.value.trim();
+            const minutes = parseMinutes(intervalInput.value);
             let keyMsg = '';
             if (!DEMO) {
                 if (!key) keyMsg = 'Enter your API key.';
                 else if (!/^[A-Za-z0-9_-]{30,60}$/.test(key)) keyMsg = 'That does not look like a Google API key.';
             }
-            setError(keyInput, $('keyError'), keyMsg);
-            setError(intervalInput, $('intervalError'), minutes ? '' : 'Enter a whole number from 1 to 59.');
-            if (!parsed.ok || keyMsg || !minutes) return;
+            setError(keyInput, keyError, keyMsg);
+            setError(intervalInput, intervalError, minutes ? '' : 'Enter a whole number from 1 to 59.');
+            if (keyMsg || !minutes) return;
+            if (!settings.channels.length) {
+                setError(addUrlInput, addError, 'Add at least one channel URL above.');
+                addUrlInput.focus(); return;
+            }
 
-            urlInput.value = parsed.canonical;
-            const settings = { url: parsed.canonical, key, minutes };
-            save(settings);
-            lastGood = null;
-            start(settings);
+            settings.key     = key;
+            settings.minutes = minutes;
+            saveSettings(settings);
+            stopAll();
+            renderLiveGrid();
+            renderDisplay();
+            startAll();
         });
 
-        // Clear an error as soon as the field is edited.
-        urlInput.addEventListener('input', () => setError(urlInput, $('urlError'), ''));
-        keyInput.addEventListener('input', () => setError(keyInput, $('keyError'), ''));
-        intervalInput.addEventListener('input', () => setError(intervalInput, $('intervalError'), ''));
+        keyInput.addEventListener('input',      () => setError(keyInput, keyError, ''));
+        intervalInput.addEventListener('input', () => setError(intervalInput, intervalError, ''));
 
-        // Display mode is switched by the Smart Display shell.
+        // ── Shell integration ──────────────────────────────────────────
         window.addEventListener('message', e => {
             if (e.origin !== location.origin) return;
-            if (e.data?.type === 'smart-display:mode') {
+            if (e.data?.type === 'smart-display:mode')
                 document.body.classList.toggle('display-mode', !!e.data.display);
-            }
         });
-        // Let the shell show its exit button when the screen is touched.
+
         for (const ev of ['pointerdown', 'pointermove']) {
             document.addEventListener(ev, () => {
-                if (window.parent !== window && document.body.classList.contains('display-mode')) {
+                if (window.parent !== window && document.body.classList.contains('display-mode'))
                     window.parent.postMessage({ type: 'smart-display:activity' }, location.origin);
-                }
             });
         }
 
-        // Restore saved settings and start straight away.
-        const saved = load();
-        urlInput.value = saved.url || '';
-        keyInput.value = saved.key || '';
-        intervalInput.value = parseMinutes(saved.minutes) || DEFAULT_MINUTES;
-        start({ url: saved.url, key: saved.key, minutes: parseMinutes(saved.minutes) || DEFAULT_MINUTES });
+        // ── Boot ───────────────────────────────────────────────────────
+        keyInput.value      = settings.key;
+        intervalInput.value = parseMinutes(settings.minutes) || DEFAULT_MINUTES;
+
+        renderChannelList();
+        renderLiveGrid();
+        renderDisplay();
+        startAll();
     </script>
 </body>
 
